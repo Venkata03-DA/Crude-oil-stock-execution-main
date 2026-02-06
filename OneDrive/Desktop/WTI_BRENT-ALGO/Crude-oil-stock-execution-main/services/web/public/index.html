@@ -1,0 +1,3298 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BarrelFlow</title>
+    <link rel="icon" href="logo_new.png" type="image/png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Serif+Display&family=Oxanium:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0a0f12;
+        --panel: #10171d;
+        --panel-2: #141e26;
+        --edge: rgba(120, 148, 160, 0.18);
+        --accent: #fbbf24;
+        --accent-2: #22d3ee;
+        --muted: #8aa0ad;
+        --good: #4ade80;
+        --bad: #fb7185;
+        --glow: rgba(251, 191, 36, 0.35);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: "Space Grotesk", sans-serif;
+        color: #f1f5f9;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+        background:
+          radial-gradient(1000px 600px at 30% 12%, rgba(255, 194, 109, 0.45), transparent 62%),
+          radial-gradient(900px 520px at 72% 18%, rgba(244, 120, 61, 0.4), transparent 66%),
+          linear-gradient(180deg, rgba(10, 6, 4, 0.65) 0%, rgba(55, 19, 12, 0.6) 36%, rgba(91, 33, 18, 0.6) 60%, rgba(10, 6, 4, 0.8) 100%),
+          url("rig-bg.jpg") center / cover no-repeat;
+        position: relative;
+        min-height: 100vh;
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background:
+          linear-gradient(180deg, rgba(10, 6, 4, 0.45) 0%, transparent 40%, rgba(5, 4, 4, 0.85) 100%),
+          radial-gradient(700px 260px at 22% 32%, rgba(255, 241, 219, 0.12), transparent 70%),
+          radial-gradient(760px 280px at 78% 28%, rgba(255, 231, 199, 0.1), transparent 72%);
+        mix-blend-mode: soft-light;
+        opacity: 0.7;
+        z-index: 0;
+      }
+      body > * {
+        position: relative;
+        z-index: 1;
+      }
+      header {
+        padding: 28px 24px 6px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+        align-items: center;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .brand-mark {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #2563eb, #38bdf8);
+        box-shadow:
+          0 8px 16px rgba(30, 64, 175, 0.35),
+          inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+      }
+      .brand-mark img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 10px;
+      }
+      .brand-name {
+        margin: 0;
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 28px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        color: #f8fafc;
+      }
+      .header-actions {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .header-switch {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 120px;
+      }
+      .select-compact {
+        padding: 6px 10px;
+        font-size: 11px;
+      }
+      .header-button {
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 11px;
+        border: 1px solid var(--edge);
+        background: rgba(15, 23, 42, 0.4);
+        color: #f1f5f9;
+        cursor: pointer;
+      }
+      .header-button:hover {
+        box-shadow: 0 0 18px rgba(251, 191, 36, 0.2);
+        transform: translateY(-1px);
+      }
+      header p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .grid {
+        display: grid;
+        gap: 14px;
+        padding: 16px 24px 28px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .block {
+        background: linear-gradient(160deg, rgba(10, 16, 22, 0.96), rgba(10, 14, 18, 0.9));
+        border: 1px solid var(--edge);
+        border-radius: 22px;
+        padding: 18px;
+        min-height: 640px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        resize: vertical;
+        overflow: auto;
+        position: relative;
+      }
+      .block.dragging {
+        opacity: 0.7;
+        transform: scale(0.99);
+        z-index: 5;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      }
+      .block.placeholder {
+        border: 1px dashed rgba(148, 163, 184, 0.5);
+        background: transparent;
+        box-shadow: none;
+      }
+      .block-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 6px 8px 2px;
+      }
+      .block-title {
+        margin: 0;
+        font-size: 12px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--muted);
+        cursor: move;
+        user-select: none;
+      }
+      .block-grid {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .tabs-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 12px;
+      }
+      .tabs-grid .card {
+        min-height: 260px;
+      }
+      .account-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 12px;
+      }
+      .account-grid .stat {
+        font-size: 26px;
+      }
+      .account-grid .label {
+        margin-bottom: 4px;
+      }
+      .table-compact {
+        table-layout: fixed;
+      }
+      .table-compact th,
+      .table-compact td {
+        white-space: normal;
+        word-break: break-word;
+      }
+      .table-compact th {
+        white-space: nowrap;
+        word-break: normal;
+      }
+      .table-compact td.message {
+        white-space: normal;
+        overflow: visible;
+        text-overflow: initial;
+      }
+      .table-compact td.time,
+      .table-compact td.type,
+      .table-compact th.time,
+      .table-compact th.type {
+        white-space: nowrap;
+      }
+      .table-compact th.time,
+      .table-compact td.time {
+        width: 180px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .table-compact th.type,
+      .table-compact td.type {
+        width: 160px;
+      }
+      .table-compact th.message,
+      .table-compact td.message {
+        width: auto;
+      }
+      .table-compact th.message {
+        white-space: nowrap;
+      }
+      .table-compact td.message {
+        overflow: visible;
+      }
+      .table-compact th.side,
+      .table-compact td.side {
+        width: 60px;
+      }
+      .table-compact th.units,
+      .table-compact td.units {
+        width: 60px;
+      }
+      .table-compact th.entry,
+      .table-compact td.entry {
+        width: 80px;
+      }
+      .table-compact th.id,
+      .table-compact td.id {
+        width: 70px;
+      }
+      .table-compact th.instrument,
+      .table-compact td.instrument {
+        width: 110px;
+      }
+      .table-compact th.order-type,
+      .table-compact td.order-type {
+        width: 70px;
+      }
+      .table-compact th.price,
+      .table-compact td.price {
+        width: 80px;
+      }
+      .table-compact th.profit,
+      .table-compact td.profit {
+        width: 90px;
+        text-align: right;
+      }
+      .table-compact th.ticket,
+      .table-compact td.ticket {
+        width: 70px;
+      }
+      .table-compact tr.instrument-group-row td {
+        background: rgba(255, 255, 255, 0.04);
+        font-weight: 600;
+        padding-top: 10px;
+        padding-bottom: 4px;
+      }
+      .card {
+        background: linear-gradient(145deg, rgba(16, 23, 29, 0.92), rgba(12, 17, 22, 0.92));
+        border: 1px solid var(--edge);
+        border-radius: 18px;
+        padding: 16px 18px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        backdrop-filter: blur(6px);
+        position: relative;
+        overflow: auto;
+      }
+      .card::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 18px;
+        pointer-events: none;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.02);
+      }
+      .card h3 {
+        margin: 0 0 12px;
+        font-size: 12px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--muted);
+        position: relative;
+        padding-right: 96px;
+      }
+      .card h3[data-updated]::after {
+        content: attr(data-updated);
+        position: absolute;
+        right: 0;
+        top: 0;
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+        text-transform: none;
+      }
+      .stat {
+        font-size: 28px;
+        font-weight: 600;
+      }
+      .label {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .row {
+        display: flex;
+        justify-content: space-between;
+        gap: 14px;
+      }
+      .mini-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 10px;
+        margin-top: 12px;
+      }
+      .mini-label {
+        color: var(--muted);
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+      }
+      .mini-stat {
+        font-size: 18px;
+        font-weight: 600;
+        line-height: 1.35;
+        min-height: 50px;
+        white-space: pre-line;
+      }
+      .pill {
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        background: rgba(251, 191, 36, 0.18);
+        color: var(--accent);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+        max-width: 100%;
+      }
+      .good {
+        color: var(--good);
+      }
+      .bad {
+        color: var(--bad);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12.5px;
+        min-width: 520px;
+      }
+      th,
+      td {
+        padding: 8px 8px;
+        border-bottom: 1px solid var(--edge);
+        text-align: left;
+        line-height: 1.35;
+      }
+      th {
+        color: var(--muted);
+        font-weight: 500;
+      }
+      tbody tr:nth-child(even) td {
+        background: rgba(255, 255, 255, 0.02);
+      }
+      td.price,
+      td.units,
+      td.profit,
+      th.price,
+      th.units,
+      th.profit {
+        text-align: right;
+      }
+      .events {
+        max-height: 210px;
+        overflow: auto;
+      }
+      .event-filters {
+        display: grid;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      .event-range {
+        font-size: 11px;
+        color: var(--muted);
+        display: block;
+      }
+      .event-quick {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .monitor-grid {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 6px;
+      }
+      .monitor-item {
+        flex: 1;
+        min-width: 120px;
+        background: rgba(255, 255, 255, 0.04);
+        border-radius: 10px;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .monitor-item span {
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .monitor-item strong {
+        font-size: 20px;
+      }
+      .event-filters-row {
+        display: grid;
+        gap: 10px;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        align-items: center;
+      }
+      .closed-filters-row {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+      .event-pagination {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        justify-content: flex-end;
+      }
+      .event-filters .btn {
+        flex: 0;
+        padding: 8px 12px;
+        font-size: 12px;
+      }
+      .btn.btn-sm {
+        padding: 7px 12px;
+        font-size: 12px;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(34, 211, 238, 0.12);
+        color: #7dd3fc;
+      }
+      .input {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--edge);
+        background: #0f151a;
+        color: #f1f5f9;
+        font-size: 13px;
+      }
+      .btn {
+        flex: 1;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 0;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .btn-primary {
+        background: var(--accent);
+        color: #1a1408;
+      }
+      .btn-ghost {
+        background: transparent;
+        border: 1px solid var(--edge);
+        color: #f1f5f9;
+      }
+      .btn-primary:hover,
+      .btn-ghost:hover {
+        box-shadow: 0 0 18px rgba(251, 191, 36, 0.2);
+        transform: translateY(-1px);
+      }
+      .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        box-shadow: none;
+        transform: none;
+      }
+      .warning-box {
+        margin-top: 10px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid rgba(251, 113, 133, 0.4);
+        background: rgba(251, 113, 133, 0.1);
+        color: #fecdd3;
+        font-size: 12px;
+      }
+      .warning-box.hidden {
+        display: none;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+      .span-2 {
+        grid-column: span 2;
+      }
+      .span-3 {
+        grid-column: span 3;
+      }
+      .span-4 {
+        grid-column: span 4;
+      }
+      .span-6 {
+        grid-column: span 6;
+      }
+      .panel-grid {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      }
+      .panel-section {
+        background: rgba(12, 17, 22, 0.78);
+        border: 1px solid var(--edge);
+        border-radius: 14px;
+        padding: 12px;
+      }
+      .panel-section h4 {
+        margin: 0 0 10px;
+        font-size: 12px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .tiny {
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .chart {
+        height: 140px;
+        width: 100%;
+      }
+      .chart svg {
+        filter: drop-shadow(0 0 10px rgba(34, 211, 238, 0.2));
+      }
+      .risk-item {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 6px 0;
+        border-bottom: 1px solid var(--edge);
+        font-size: 12px;
+      }
+      .risk-item:last-child {
+        border-bottom: none;
+      }
+      .select {
+        width: 100%;
+        padding: 9px 10px;
+        border-radius: 10px;
+        border: 1px solid var(--edge);
+        background: #0c1217;
+        color: #f1f5f9;
+        font-size: 13px;
+      }
+      .select:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+      .toggle-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 8px;
+      }
+      .login-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(6, 10, 14, 0.82);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 100;
+        backdrop-filter: blur(8px);
+      }
+      .login-overlay.hidden {
+        display: none;
+      }
+      .login-card {
+        width: min(420px, 92vw);
+        background: linear-gradient(150deg, rgba(16, 23, 29, 0.96), rgba(10, 15, 20, 0.96));
+        border: 1px solid var(--edge);
+        border-radius: 18px;
+        padding: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+      }
+      .login-card h2 {
+        margin: 0 0 8px;
+        font-size: 20px;
+        color: #f8d477;
+      }
+      .login-card p {
+        margin: 0 0 14px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .scanline {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background: repeating-linear-gradient(
+          to bottom,
+          rgba(255, 255, 255, 0.015),
+          rgba(255, 255, 255, 0.015) 1px,
+          transparent 1px,
+          transparent 4px
+        );
+        mix-blend-mode: soft-light;
+        opacity: 0.35;
+      }
+      .grid-glow {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background-image:
+          linear-gradient(rgba(251, 191, 36, 0.08) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(34, 211, 238, 0.06) 1px, transparent 1px);
+        background-size: 140px 140px, 140px 140px;
+        opacity: 0.25;
+        mask-image: radial-gradient(circle at 20% 10%, black 0%, transparent 60%);
+      }
+      @media (max-width: 640px) {
+        header {
+          padding: 20px 16px 6px;
+        }
+        .brand-name {
+          font-size: 22px;
+        }
+        .header-actions {
+          width: 100%;
+          margin-left: 0;
+          justify-content: flex-start;
+          flex-wrap: wrap;
+        }
+        .grid {
+          padding: 16px;
+          grid-template-columns: repeat(1, minmax(0, 1fr));
+        }
+        .block {
+          padding: 14px;
+          min-height: 520px;
+        }
+        .card {
+          padding: 14px;
+        }
+        .block-grid {
+          grid-template-columns: repeat(1, minmax(0, 1fr));
+        }
+        .tabs-grid {
+          grid-template-columns: repeat(1, minmax(0, 1fr));
+        }
+        .event-filters-row {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .span-2,
+        .span-3,
+        .span-4,
+        .span-6 {
+          grid-column: span 1;
+        }
+        table {
+          font-size: 11px;
+          min-width: 480px;
+        }
+        th,
+        td {
+          padding: 6px 6px;
+        }
+        .stat {
+          font-size: 22px;
+        }
+        .mini-stat {
+          font-size: 16px;
+          min-height: 40px;
+        }
+      }
+      @media (max-width: 1200px) {
+        .block-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .span-2,
+        .span-3,
+        .span-4,
+        .span-6 {
+          grid-column: span 2;
+        }
+        .tabs-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="grid-glow"></div>
+    <div class="scanline"></div>
+    <div id="login-overlay" class="login-overlay hidden">
+      <div class="login-card">
+        <h2>Sign in</h2>
+        <p>Enter the UI access password to view live strategy data.</p>
+        <div class="label">Password</div>
+        <input id="login-password" class="input" type="password" placeholder="UI password" />
+        <label class="label" style="display:flex;align-items:center;gap:8px;margin-top:8px;">
+          <input id="login-show-password" type="checkbox" />
+          Show password
+        </label>
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <button id="login-submit" class="btn btn-primary">Login</button>
+        </div>
+        <div id="login-status" class="tiny" style="margin-top:8px;"></div>
+      </div>
+    </div>
+    <header>
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <img src="logo_new.png" alt="" />
+        </div>
+        <h1 class="brand-name">BarrelFlow</h1>
+      </div>
+      <p>Live operations, risk signals, and execution tooling</p>
+      <div class="header-actions">
+        <div class="header-switch">
+          <span class="tiny">OANDA View</span>
+          <select id="oanda-view" class="select select-compact">
+            <option value="demo">Demo</option>
+            <option value="live">Live</option>
+          </select>
+        </div>
+        <span class="badge">Practice Mode</span>
+        <button id="logout-button" class="header-button" type="button">Sign out</button>
+      </div>
+    </header>
+    <section class="grid">
+      <div class="block" data-block="live-monitor">
+        <div class="block-header">
+          <h2 class="block-title" draggable="true">Live Monitor</h2>
+        </div>
+        <div class="block-grid">
+          <div class="card span-2" data-card="engine-status">
+            <h3>Engine Status</h3>
+            <div class="stat" id="status">Loading...</div>
+            <div class="label" id="timestamp"></div>
+            <div class="label" style="margin-top:10px;">System Status</div>
+            <div id="infra-status"></div>
+            <div class="tiny" id="market-status"></div>
+            <div class="tiny" id="market-activity"></div>
+            <div class="warning-box hidden" id="oanda-outage-banner"></div>
+          </div>
+          <div class="card span-2" data-card="market-snapshot">
+            <h3>Market Snapshot</h3>
+            <div class="row">
+              <div>
+                <div class="label">WTI</div>
+                <div class="stat" id="wti">--</div>
+              </div>
+              <div>
+                <div class="label">Brent</div>
+                <div class="stat" id="brent">--</div>
+              </div>
+            </div>
+            <div class="label">Spread</div>
+            <div class="stat" id="spread">--</div>
+            <div class="label" style="margin-top:10px;">
+              Account Revaluation (Balance) - Standard Closeout (Margin Closeout Position Value)
+            </div>
+            <div class="mini-grid">
+              <div>
+                <div class="mini-label">Buy Safe (WTI)</div>
+                <div class="mini-stat" id="reval-buy">--</div>
+              </div>
+              <div>
+                <div class="mini-label">Sell Safe (WTI)</div>
+                <div class="mini-stat" id="reval-sell">--</div>
+              </div>
+              <div>
+                <div class="mini-label">Net Safe (WTI)</div>
+                <div class="mini-stat" id="reval-net">--</div>
+              </div>
+            </div>
+          </div>
+          <div class="card span-2" data-card="risk-signals">
+            <h3>Risk Signals</h3>
+            <div class="row">
+              <div>
+                <div class="label">Correlation</div>
+                <div class="stat" id="corr">--</div>
+              </div>
+              <div>
+                <div class="label">ATR Ratio</div>
+                <div class="stat" id="atr">--</div>
+              </div>
+            </div>
+            <div class="pill" id="shock">Volatility Shock: --</div>
+          </div>
+        </div>
+        <div class="tabs-grid">
+          <div class="card" data-card="account">
+            <h3>Account</h3>
+            <div class="account-grid">
+              <div>
+                <div class="label">NAV</div>
+                <div class="stat" id="nav">--</div>
+              </div>
+              <div>
+                <div class="label">Margin Used</div>
+                <div class="stat" id="margin">--</div>
+              </div>
+              <div>
+                <div class="label">Revaluation Amount (Balance)</div>
+                <div class="stat" id="reval-raw">--</div>
+              </div>
+              <div>
+                <div class="label">Standard Closeout Value</div>
+                <div class="stat" id="closeout-raw">--</div>
+              </div>
+              <div>
+                <div class="label">Open Trades (count)</div>
+                <div class="stat" id="open-trades-count">--</div>
+              </div>
+            </div>
+          </div>
+          <div class="card" data-card="oanda-account" id="oanda-account-card">
+            <h3>OANDA Account (<span id="oanda-mode-label">Demo</span>)</h3>
+            <div class="account-grid">
+              <div>
+                <div class="label">Balance</div>
+                <div class="stat" id="oanda-balance">--</div>
+              </div>
+              <div>
+                <div class="label">NAV</div>
+                <div class="stat" id="oanda-nav">--</div>
+              </div>
+              <div>
+                <div class="label">Margin Used</div>
+                <div class="stat" id="oanda-margin">--</div>
+              </div>
+              <div>
+                <div class="label">Closeout Position Value</div>
+                <div class="stat" id="oanda-closeout">--</div>
+              </div>
+            </div>
+            <div class="tiny" id="oanda-account-status"></div>
+          </div>
+          <div class="card" data-card="open-trades">
+            <h3>Open Trades (<span id="oanda-trades-label">Demo</span>)</h3>
+            <table class="table-compact">
+              <thead>
+                <tr>
+                  <th class="ticket">Ticket</th>
+                  <th class="instrument">Instrument</th>
+                  <th class="side">Side</th>
+                  <th class="units">Units</th>
+                  <th class="entry">Entry</th>
+                  <th class="pl">P/L</th>
+                </tr>
+              </thead>
+              <tbody id="trades">
+                <tr>
+                  <td colspan="6">Loading...</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="tiny" id="trades-detail" style="margin-top:6px;"></div>
+          </div>
+          <div class="card" data-card="open-positions">
+            <h3>Positions (Aggregated) (<span id="oanda-positions-label">Demo</span>)</h3>
+            <table class="table-compact">
+              <thead>
+                <tr>
+                  <th class="instrument">Instrument</th>
+                  <th class="side">Side</th>
+                  <th class="units">Units</th>
+                  <th class="entry">Entry</th>
+                </tr>
+              </thead>
+              <tbody id="positions">
+                <tr>
+                  <td colspan="4">Loading...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card events" data-card="recent-events">
+            <h3>Recent Events</h3>
+            <div class="event-filters">
+              <input class="input" id="events-search" placeholder="Search message or metadata" />
+              <input class="input" id="events-type" placeholder="Event type (e.g. EXIT_BLOCKED)" />
+              <input class="input" id="events-instrument" placeholder="Instrument (e.g. WTICO_USD)" />
+              <div class="event-quick">
+                <button class="btn btn-ghost btn-sm" data-range-min="5" type="button">Last 5m</button>
+                <button class="btn btn-ghost btn-sm" data-range-min="10" type="button">Last 10m</button>
+                <button class="btn btn-ghost btn-sm" data-range-min="15" type="button">Last 15m</button>
+                <button class="btn btn-ghost btn-sm" data-range-min="30" type="button">Last 30m</button>
+                <button class="btn btn-ghost btn-sm" data-range-min="60" type="button">Last 1h</button>
+              </div>
+              <div class="event-filters-row closed-filters-row">
+                <input class="input" id="events-from" type="datetime-local" />
+                <input class="input" id="events-to" type="datetime-local" />
+                <input class="input" id="events-limit" type="number" min="10" max="200" step="10" value="50" />
+                <button class="btn btn-primary" id="events-apply" type="button">Apply</button>
+                <button class="btn btn-ghost" id="events-reset" type="button">Reset</button>
+              </div>
+              <span class="event-range" id="events-range">From – to –</span>
+              <div class="event-pagination">
+                <button class="btn btn-ghost" id="events-prev" type="button">Prev</button>
+                <span class="tiny" id="events-page">0–0</span>
+                <button class="btn btn-ghost" id="events-next" type="button">Next</button>
+              </div>
+            </div>
+            <table class="table-compact">
+              <thead>
+                <tr>
+                  <th class="time">Time (ET)</th>
+                  <th class="type">Type</th>
+                  <th>Message</th>
+                </tr>
+              </thead>
+              <tbody id="events">
+                <tr>
+                  <td colspan="3">Loading...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card events" data-card="recent-executions">
+            <h3>Recent Executions</h3>
+            <table class="table-compact">
+              <thead>
+                <tr>
+                  <th class="time">Time (ET)</th>
+                  <th class="side">Side</th>
+                  <th class="instrument">Instrument</th>
+                  <th class="units">Units</th>
+                  <th class="price">Price</th>
+                  <th class="ticket">Ticket</th>
+                  <th class="profit">P/L</th>
+                </tr>
+              </thead>
+              <tbody id="executions">
+                <tr>
+                  <td colspan="7">Loading...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card events" data-card="closed-today">
+            <h3>Closed Trades</h3>
+            <div class="event-filters">
+              <div class="event-quick closed-quick">
+                <button class="btn btn-ghost btn-sm" data-closed-days="1" type="button">Last 1d</button>
+                <button class="btn btn-ghost btn-sm" data-closed-days="2" type="button">Last 2d</button>
+                <button class="btn btn-ghost btn-sm" data-closed-days="5" type="button">Last 5d</button>
+                <button class="btn btn-ghost btn-sm" data-closed-days="10" type="button">Last 10d</button>
+                <button class="btn btn-ghost btn-sm" data-closed-days="15" type="button">Last 15d</button>
+                <button class="btn btn-ghost btn-sm" data-closed-days="30" type="button">Last 30d</button>
+              </div>
+              <div class="event-filters-row">
+                <input class="input" id="closed-from" type="datetime-local" />
+                <input class="input" id="closed-to" type="datetime-local" />
+                <input class="input" id="closed-limit" type="number" min="10" max="200" step="10" value="50" />
+                <button class="btn btn-primary" id="closed-apply" type="button">Apply</button>
+                <button class="btn btn-ghost" id="closed-reset" type="button">Reset</button>
+              </div>
+              <span class="event-range" id="closed-range">Range: --</span>
+            </div>
+            <table class="table-compact">
+              <thead>
+                <tr>
+                  <th class="time">Time (ET)</th>
+                  <th class="side">Position</th>
+                  <th class="instrument">Instrument</th>
+                  <th class="units">Units</th>
+                  <th class="price">Price</th>
+                  <th class="ticket">Ticket</th>
+                  <th class="profit">P/L</th>
+                </tr>
+              </thead>
+              <tbody id="closed-executions">
+                <tr>
+                  <td colspan="7">Loading...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card" data-card="pending-orders">
+            <h3>Pending Orders</h3>
+            <table class="table-compact">
+              <thead>
+                <tr>
+                  <th class="id">ID</th>
+                  <th class="instrument">Instrument</th>
+                  <th class="order-type">Type</th>
+                  <th class="units">Units</th>
+                  <th class="price">Price</th>
+                </tr>
+              </thead>
+              <tbody id="pending-orders">
+                <tr>
+                  <td colspan="5">Loading...</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="tiny" id="pending-detail" style="margin-top:6px;"></div>
+          </div>
+          <div class="card monitor" data-card="oanda-monitor">
+            <h3>OANDA API Monitor</h3>
+            <div class="warning-box hidden" id="oanda-monitor-warning"></div>
+            <div class="monitor-grid">
+              <div class="monitor-item">
+                <span>Last 5m</span>
+                <strong id="monitor-5m">0</strong>
+              </div>
+              <div class="monitor-item">
+                <span>Last 10m</span>
+                <strong id="monitor-10m">0</strong>
+              </div>
+              <div class="monitor-item">
+                <span>Last 30m</span>
+                <strong id="monitor-30m">0</strong>
+              </div>
+              <div class="monitor-item">
+                <span>Last 1h</span>
+                <strong id="monitor-60m">0</strong>
+              </div>
+              <div class="monitor-item monitor-item--wide">
+                <span>Since start</span>
+                <strong id="monitor-since-start">0</strong>
+              </div>
+            </div>
+            <div class="tiny" id="monitor-meta">Last call: --</div>
+          </div>
+        </div>
+      </div>
+      <div class="block" data-block="operations">
+        <div class="block-header">
+          <h2 class="block-title" draggable="true">Operations</h2>
+        </div>
+        <div class="block-grid">
+          <div class="card span-3" data-card="wti-candles">
+            <h3>WTI Candlestick (D)</h3>
+            <div class="tiny">CandlestickGranularity: D (Daily). WeeklyAlignment: N/A for D.</div>
+            <div class="tiny">
+              Candlestick: OHLC snapshot. CandlestickData: open/high/low/close.
+              CandlestickResponse: instrument + granularity + candles.
+            </div>
+            <table style="margin-top:10px;">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Open</th>
+                  <th>High</th>
+                  <th>Low</th>
+                  <th>Close</th>
+                </tr>
+              </thead>
+              <tbody id="wti-candles">
+                <tr>
+                  <td colspan="5">Loading...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card span-3" data-card="brent-candles">
+            <h3>Brent Candlestick (D)</h3>
+            <div class="tiny">CandlestickGranularity: D (Daily). WeeklyAlignment: N/A for D.</div>
+            <div class="tiny">
+              Candlestick: OHLC snapshot. CandlestickData: open/high/low/close.
+              CandlestickResponse: instrument + granularity + candles.
+            </div>
+            <table style="margin-top:10px;">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Open</th>
+                  <th>High</th>
+                  <th>Low</th>
+                  <th>Close</th>
+                </tr>
+              </thead>
+              <tbody id="brent-candles">
+                <tr>
+                  <td colspan="5">Loading...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card span-6" data-card="operations-risk-console">
+            <h3>Operations &amp; Risk Console</h3>
+            <div class="panel-grid">
+              <div class="panel-section" id="controls-panel">
+                <h4>Strategy Controls</h4>
+                <label class="label"><input id="ctrl-trading-enabled" type="checkbox" /> Trading enabled</label>
+                <label class="label"><input id="ctrl-pause" type="checkbox" /> Pause new entries</label>
+                <div class="label">Long instrument</div>
+                <select id="ctrl-long" class="select">
+                  <option value="WTI">WTI</option>
+                  <option value="BRENT">BRENT</option>
+                </select>
+                <div class="label">Short instrument (auto)</div>
+                <select id="ctrl-short" class="select" disabled>
+                  <option value="BRENT">BRENT</option>
+                  <option value="WTI">WTI</option>
+                </select>
+                <div class="tiny">Short leg auto-mirrors the opposite instrument.</div>
+                <div class="label">WTI min gap</div>
+                <input id="ctrl-gap-wti" class="input" placeholder="0.50" />
+                <div class="label">Brent min gap</div>
+                <input id="ctrl-gap-brent" class="input" placeholder="1.00" />
+                <div class="label">Max orders per day</div>
+                <input id="ctrl-max-trades" class="input" placeholder="8" />
+                <div class="label">Max orders per side</div>
+                <input id="ctrl-max-trades-side" class="input" placeholder="5" />
+                <div class="label">Min time between trades (min)</div>
+                <input id="ctrl-min-time" class="input" placeholder="10" />
+                <div class="label">Max pending LIMIT orders</div>
+                <input id="ctrl-max-limit" class="input" placeholder="7" />
+                <div class="label">Trailing exit gap (USD pullback)</div>
+                <input id="ctrl-trailing-gap" class="input" placeholder="0.30" />
+                <div class="tiny">Market-close when price pulls back by this amount from the peak/trough once min profit is met.</div>
+                <div class="label">Max exposure (open notional / equity)</div>
+                <input id="ctrl-exposure" class="input" placeholder="0.20" />
+                <div class="tiny">Caps total open position value as a share of account equity.</div>
+                <div class="label">Correlation min</div>
+                <input id="ctrl-corr-min" class="input" placeholder="0.80" />
+                <div class="label">Spread pause threshold</div>
+                <input id="ctrl-spread-pause" class="input" placeholder="12.0" />
+                <div class="label">Spread resume low</div>
+                <input id="ctrl-spread-resume-low" class="input" placeholder="5.0" />
+                <div class="label">Spread resume high</div>
+                <input id="ctrl-spread-resume-high" class="input" placeholder="8.0" />
+            <div style="display:flex;gap:8px;margin-top:10px;">
+              <button id="ctrl-save" class="btn btn-primary">Apply Controls</button>
+              <button id="ctrl-reset" class="btn btn-ghost">Reset Defaults</button>
+            </div>
+            <div id="ctrl-status" class="tiny" style="margin-top:8px;"></div>
+          </div>
+              <div class="panel-section">
+                <h4>Risk Monitor</h4>
+                <div class="tiny">
+                  Trading Enabled: master switch for new strategy entries.
+                  Volatility/Correlation/Spread are live thresholds.
+                  Volatility shock blocks entries on extreme volatility.
+                  News Blackout blocks entries around events.
+                </div>
+                <div id="risk-list"></div>
+              </div>
+              <div class="panel-section">
+                <h4>Market Analytics</h4>
+                <div class="tiny">WTI / Brent / Spread (last 10 minutes)</div>
+                <div id="chart-series" class="chart"></div>
+              </div>
+              <div class="panel-section">
+                <h4>News</h4>
+                <div class="tiny">Market news (news blackout)</div>
+                <div id="news-status" class="tiny">Loading...</div>
+                <div id="news-list" class="tiny"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <script>
+      const apiBase = "/api";
+
+      const authTokenKey = "ui-auth-token";
+      const legacyAuthToken = localStorage.getItem(authTokenKey);
+      if (legacyAuthToken) {
+        sessionStorage.setItem(authTokenKey, legacyAuthToken);
+        localStorage.removeItem(authTokenKey);
+      }
+      const loginOverlay = document.getElementById("login-overlay");
+      const loginPassword = document.getElementById("login-password");
+      const loginShowPassword = document.getElementById("login-show-password");
+      const loginSubmit = document.getElementById("login-submit");
+      const loginStatus = document.getElementById("login-status");
+      const logoutButton = document.getElementById("logout-button");
+      const oandaViewSelect = document.getElementById("oanda-view");
+      const oandaModeLabel = document.getElementById("oanda-mode-label");
+      const oandaPositionsLabel = document.getElementById("oanda-positions-label");
+      const oandaTradesLabel = document.getElementById("oanda-trades-label");
+      const oandaAccountStatus = document.getElementById("oanda-account-status");
+      const oandaBalance = document.getElementById("oanda-balance");
+      const oandaNav = document.getElementById("oanda-nav");
+      const oandaMargin = document.getElementById("oanda-margin");
+      const oandaCloseout = document.getElementById("oanda-closeout");
+      let pollHandles = [];
+
+      function getAuthToken() {
+        return sessionStorage.getItem(authTokenKey);
+      }
+
+      function setAuthToken(token) {
+        if (token) {
+          sessionStorage.setItem(authTokenKey, token);
+        } else {
+          sessionStorage.removeItem(authTokenKey);
+        }
+      }
+
+      function showLogin(message) {
+        setAuthToken(null);
+        stopPolling();
+        loginOverlay.classList.remove("hidden");
+        loginStatus.textContent = message || "";
+      }
+
+      function hideLogin() {
+        loginOverlay.classList.add("hidden");
+        loginStatus.textContent = "";
+        startPolling();
+      }
+
+      function stopPolling() {
+        pollHandles.forEach(handle => clearInterval(handle));
+        pollHandles = [];
+      }
+
+      function startPolling() {
+        stopPolling();
+        pollHandles.push(setInterval(fetchState, 5000));
+        pollHandles.push(setInterval(fetchEvents, 15000));
+        pollHandles.push(setInterval(fetchExecutions, 20000));
+        pollHandles.push(setInterval(fetchClosedExecutions, 60000));
+        pollHandles.push(setInterval(fetchPositions, 15000));
+        pollHandles.push(setInterval(fetchTrades, 15000));
+        pollHandles.push(setInterval(fetchOandaAccount, 20000));
+        pollHandles.push(setInterval(fetchConfig, 60000));
+        pollHandles.push(setInterval(fetchControls, 15000));
+        pollHandles.push(setInterval(fetchAnalytics, 60000));
+        pollHandles.push(setInterval(fetchNews, 60000));
+        pollHandles.push(setInterval(fetchStatus, 20000));
+        pollHandles.push(setInterval(fetchMonitor, 20000));
+        pollHandles.push(setInterval(fetchCandles, 60000));
+      }
+
+      async function apiFetch(url, options = {}) {
+        const headers = new Headers(options.headers || {});
+        const token = getAuthToken();
+        if (token) {
+          headers.set("Authorization", `Bearer ${token}`);
+        }
+        options.headers = headers;
+        const res = await fetch(url, options);
+        if (res.status === 401) {
+          showLogin("Session expired. Please sign in again.");
+        }
+        return res;
+      }
+
+      loginSubmit.addEventListener("click", async () => {
+        const password = loginPassword.value;
+        if (!password) {
+          loginStatus.textContent = "Password is required.";
+          return;
+        }
+        loginStatus.textContent = "Signing in...";
+        let res;
+        try {
+          res = await fetch(`${apiBase}/auth/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ password }),
+          });
+        } catch (error) {
+          loginStatus.textContent = `Login failed: ${error?.message || "network error"}.`;
+          return;
+        }
+        let data = null;
+        let rawText = "";
+        try {
+          rawText = await res.text();
+          data = rawText ? JSON.parse(rawText) : null;
+        } catch {
+          data = null;
+        }
+        if (!res.ok) {
+          const detail = data?.detail || rawText || res.statusText || "Login failed.";
+          loginStatus.textContent = `Login failed (${res.status}): ${detail}`;
+          return;
+        }
+        if (!data?.token) {
+          loginStatus.textContent = "Login failed: token missing in response.";
+          return;
+        }
+        setAuthToken(data.token);
+        hideLogin();
+        await refresh();
+      });
+      loginPassword.addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          loginSubmit.click();
+        }
+      });
+      loginShowPassword.addEventListener("change", () => {
+        loginPassword.type = loginShowPassword.checked ? "text" : "password";
+      });
+      if (logoutButton) {
+        logoutButton.addEventListener("click", () => {
+          loginPassword.value = "";
+          showLogin("Signed out.");
+        });
+      }
+
+      const oandaViewKey = "oanda-view-mode";
+
+      function getOandaView() {
+        const stored = sessionStorage.getItem(oandaViewKey) || "demo";
+        return stored === "live" ? "live" : "demo";
+      }
+
+      function setOandaView(mode) {
+        const value = mode === "live" ? "live" : "demo";
+        sessionStorage.setItem(oandaViewKey, value);
+        if (oandaViewSelect) {
+          oandaViewSelect.value = value;
+        }
+        const label = value === "live" ? "Live" : "Demo";
+        if (oandaModeLabel) {
+          oandaModeLabel.textContent = label;
+        }
+        if (oandaPositionsLabel) {
+          oandaPositionsLabel.textContent = label;
+        }
+      }
+
+      if (oandaViewSelect) {
+        setOandaView(getOandaView());
+        oandaViewSelect.addEventListener("change", async () => {
+          setOandaView(oandaViewSelect.value);
+          await refresh();
+        });
+      }
+
+      let cachedConfig = null;
+      let cachedControls = null;
+      let latestPositionsCount = null;
+      let latestPositionsLoaded = false;
+      let latestStatePayload = null;
+      let lastStateTimestamp = null;
+      let latestTradesPayload = [];
+      let latestPendingOrders = [];
+      let latestAccountSnapshot = null;
+
+      function formatEtClock(date = new Date()) {
+        return date.toLocaleTimeString("en-US", {
+          timeZone: "America/New_York",
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+      }
+
+      function markUpdated(cardKey) {
+        const header = document.querySelector(`.card[data-card="${cardKey}"] h3`);
+        if (header) {
+          header.dataset.updated = `Updated ${formatEtClock()}`;
+        }
+      }
+
+      async function refreshOandaViewAvailability() {
+        if (!oandaViewSelect) {
+          return;
+        }
+        const res = await apiFetch(`${apiBase}/oanda/account?mode=live`);
+        const liveOption = oandaViewSelect.querySelector('option[value="live"]');
+        if (!liveOption) {
+          return;
+        }
+        if (!res.ok) {
+          liveOption.disabled = true;
+          liveOption.textContent = "Live (unavailable)";
+          if (getOandaView() === "live") {
+            setOandaView("demo");
+          }
+          return;
+        }
+        const data = await res.json();
+        const liveAvailable = data.status === "ok";
+        liveOption.disabled = !liveAvailable;
+        liveOption.textContent = liveAvailable ? "Live" : "Live (unavailable)";
+        if (!liveAvailable && getOandaView() === "live") {
+          setOandaView("demo");
+        }
+      }
+
+      const ctrlPause = document.getElementById("ctrl-pause");
+      const ctrlTradingEnabled = document.getElementById("ctrl-trading-enabled");
+      const ctrlLong = document.getElementById("ctrl-long");
+      const ctrlShort = document.getElementById("ctrl-short");
+      const ctrlGapWti = document.getElementById("ctrl-gap-wti");
+      const ctrlGapBrent = document.getElementById("ctrl-gap-brent");
+      const ctrlMaxTrades = document.getElementById("ctrl-max-trades");
+      const ctrlMaxTradesSide = document.getElementById("ctrl-max-trades-side");
+      const ctrlMinTime = document.getElementById("ctrl-min-time");
+      const ctrlMaxLimit = document.getElementById("ctrl-max-limit");
+      const ctrlTrailingGap = document.getElementById("ctrl-trailing-gap");
+      const ctrlExposure = document.getElementById("ctrl-exposure");
+      const ctrlCorrMin = document.getElementById("ctrl-corr-min");
+      const ctrlSpreadPause = document.getElementById("ctrl-spread-pause");
+      const ctrlSpreadResumeLow = document.getElementById("ctrl-spread-resume-low");
+      const ctrlSpreadResumeHigh = document.getElementById("ctrl-spread-resume-high");
+      const ctrlSave = document.getElementById("ctrl-save");
+      const ctrlReset = document.getElementById("ctrl-reset");
+      const ctrlStatus = document.getElementById("ctrl-status");
+      const controlsPanel = document.getElementById("controls-panel");
+      const riskList = document.getElementById("risk-list");
+      const infraStatus = document.getElementById("infra-status");
+      const chartSeries = document.getElementById("chart-series");
+      const newsStatus = document.getElementById("news-status");
+      const newsList = document.getElementById("news-list");
+      const wtiCandles = document.getElementById("wti-candles");
+      const brentCandles = document.getElementById("brent-candles");
+      let lastLongValue = ctrlLong.value;
+      let controlsEditing = false;
+      let controlsDirty = false;
+
+      const controlFields = [
+        ctrlTradingEnabled,
+        ctrlPause,
+        ctrlLong,
+        ctrlShort,
+        ctrlGapWti,
+        ctrlGapBrent,
+        ctrlMaxTrades,
+        ctrlMaxTradesSide,
+        ctrlMinTime,
+        ctrlMaxLimit,
+        ctrlTrailingGap,
+        ctrlExposure,
+        ctrlCorrMin,
+        ctrlSpreadPause,
+        ctrlSpreadResumeLow,
+        ctrlSpreadResumeHigh,
+      ];
+
+      function markControlsDirty() {
+        controlsDirty = true;
+        if (ctrlStatus && (!ctrlStatus.textContent || ctrlStatus.textContent === "Controls updated.")) {
+          ctrlStatus.textContent = "Editing... click Apply Controls to save.";
+        }
+      }
+
+      if (controlsPanel) {
+        controlsPanel.addEventListener("focusin", () => {
+          controlsEditing = true;
+        });
+        controlsPanel.addEventListener("focusout", event => {
+          const next = event.relatedTarget;
+          if (!next || !controlsPanel.contains(next)) {
+            controlsEditing = false;
+          }
+        });
+      }
+
+      controlFields.forEach(field => {
+        if (!field) {
+          return;
+        }
+        field.addEventListener("input", markControlsDirty);
+        field.addEventListener("change", markControlsDirty);
+      });
+
+      function syncShortInstrument(source) {
+        if (source === "WTI") {
+          ctrlShort.value = "BRENT";
+        } else {
+          ctrlShort.value = "WTI";
+        }
+      }
+
+      function formatNumber(value, digits = 3) {
+        if (value === null || value === undefined || Number.isNaN(value)) {
+          return "--";
+        }
+        return Number(value).toFixed(digits);
+      }
+
+      function clearChildren(element) {
+        while (element.firstChild) {
+          element.removeChild(element.firstChild);
+        }
+      }
+
+      function appendTextCell(row, text, className = "") {
+        const cell = document.createElement("td");
+        if (className) {
+          cell.className = className;
+        }
+        cell.textContent = text;
+        row.appendChild(cell);
+      }
+
+      function formatMaybeNumber(value, digits = 3) {
+        if (value === null || value === undefined || value === "") {
+          return "-";
+        }
+        const numeric = Number(value);
+        if (!Number.isFinite(numeric)) {
+          return String(value);
+        }
+        return formatNumber(numeric, digits);
+      }
+
+      function formatProfit(value) {
+        if (value === null || value === undefined || value === "") {
+          return "-";
+        }
+        const numeric = Number(value);
+        if (!Number.isFinite(numeric)) {
+          return String(value);
+        }
+        const sign = numeric > 0 ? "+" : numeric < 0 ? "-" : "";
+        return `${sign}${Math.abs(numeric).toFixed(2)}`;
+      }
+
+      function formatTimeEt(timestamp) {
+        if (!timestamp) {
+          return "--:--:--";
+        }
+        let source = String(timestamp);
+        if (!source.includes("T") && source.includes(" ")) {
+          source = source.replace(" ", "T");
+        }
+        if (!/[zZ]|[+-]\d{2}:\d{2}$/.test(source)) {
+          source = `${source}Z`;
+        }
+        const date = new Date(source);
+        if (Number.isNaN(date.getTime())) {
+          return "--:--:--";
+        }
+        try {
+          const parts = new Intl.DateTimeFormat("en-US", {
+            timeZone: "America/New_York",
+            hour12: false,
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+          }).formatToParts(date);
+          const lookup = {};
+          parts.forEach(part => {
+            if (part.type && part.type !== "literal") {
+              lookup[part.type] = part.value;
+            }
+          });
+          if (lookup.year && lookup.month && lookup.day && lookup.hour && lookup.minute && lookup.second) {
+            return `${lookup.year}-${lookup.month}-${lookup.day} ${lookup.hour}:${lookup.minute}:${lookup.second} ET`;
+          }
+          return `${date.toISOString().slice(0, 10)} ${date.toISOString().slice(11, 19)} ET`;
+        } catch (err) {
+          return `${date.toISOString().slice(0, 10)} ${date.toISOString().slice(11, 19)} ET`;
+        }
+      }
+
+      function appendRiskRow(container, label, value, ok) {
+        const row = document.createElement("div");
+        row.className = "risk-item";
+        const left = document.createElement("span");
+        left.textContent = label;
+        const right = document.createElement("span");
+        right.className = ok ? "good" : "bad";
+        right.textContent = value;
+        row.appendChild(left);
+        row.appendChild(right);
+        container.appendChild(row);
+      }
+
+      function renderInfraStatus(status) {
+        if (!infraStatus) {
+          return;
+        }
+        clearChildren(infraStatus);
+        const apiOk = status?.api === "ok";
+        const dbOk = status?.db?.ok === true;
+        const workerOk = status?.worker?.ok === true;
+        appendRiskRow(infraStatus, "API", apiOk ? "OK" : "DOWN", apiOk);
+        appendRiskRow(infraStatus, "Database", dbOk ? "OK" : "DOWN", dbOk);
+        appendRiskRow(infraStatus, "Worker", workerOk ? "OK" : "DOWN", workerOk);
+        appendRiskRow(infraStatus, "UI", "OK", true);
+      }
+
+      function updateRevaluationWidgets(payload) {
+        const revalEl = document.getElementById("reval-buy");
+        const sellEl = document.getElementById("reval-sell");
+        const netEl = document.getElementById("reval-net");
+        const revalRawEl = document.getElementById("reval-raw");
+        const closeoutRawEl = document.getElementById("closeout-raw");
+        if (!revalEl || !sellEl || !netEl) {
+          return;
+        }
+        const account = payload?.account || {};
+        const reval = Number(account.revaluation_amount);
+        const closeout = Number(account.standard_closeout_value);
+        const diff = Number.isFinite(reval) && Number.isFinite(closeout) ? reval - closeout : null;
+        if (revalRawEl) {
+          revalRawEl.textContent = Number.isFinite(reval) ? reval.toFixed(2) : "--";
+        }
+        if (closeoutRawEl) {
+          closeoutRawEl.textContent = Number.isFinite(closeout) ? closeout.toFixed(2) : "--";
+        }
+        const positions = Array.isArray(payload?.positions) ? payload.positions : [];
+        let buyUnits = 0;
+        let sellUnits = 0;
+        positions.forEach(position => {
+          if (position?.closed_at) {
+            return;
+          }
+          const side = String(position?.side || "").toUpperCase();
+          const units = Number(position?.units || 0);
+          if (!units || !Number.isFinite(units)) {
+            return;
+          }
+          if (side === "BUY") {
+            buyUnits += Math.abs(units);
+          } else if (side === "SELL") {
+            sellUnits += Math.abs(units);
+          }
+        });
+        const netUnits = Math.abs(buyUnits - sellUnits);
+        const format = divisor => {
+          if (diff === null || divisor <= 0) {
+            return "--";
+          }
+          return (diff / divisor).toFixed(2);
+        };
+        const buyValue = format(buyUnits);
+        const sellValue = format(sellUnits);
+        const netValue = format(netUnits);
+        const wti = Number(payload?.last_tick?.wti);
+        const brent = Number(payload?.last_tick?.brent);
+        const fmtPrice = value => (Number.isFinite(value) ? value.toFixed(2) : "--");
+        const fmtMove = value => (Number.isFinite(value) ? value.toFixed(2) : "--");
+        const buyMove = buyValue === "--" ? null : Number(buyValue);
+        const sellMove = sellValue === "--" ? null : Number(sellValue);
+        const netMove = netValue === "--" ? null : Number(netValue);
+        const formatDownLabel = value => {
+          if (!Number.isFinite(value)) {
+            return "(buffer --)";
+          }
+          return `(buffer -$${fmtMove(Math.abs(value))})`;
+        };
+        const formatUpLabel = value => {
+          if (!Number.isFinite(value)) {
+            return "(buffer --)";
+          }
+          return `(buffer +$${fmtMove(Math.abs(value))})`;
+        };
+        const formatNetLabel = value => {
+          if (!Number.isFinite(value)) {
+            return "(buffer --)";
+          }
+          return `(buffer ±$${fmtMove(Math.abs(value))})`;
+        };
+        const buySafe = Number.isFinite(wti) && Number.isFinite(buyMove) ? wti - buyMove : null;
+        const sellSafe = Number.isFinite(brent) && Number.isFinite(sellMove) ? brent + sellMove : null;
+        const netLow = Number.isFinite(wti) && Number.isFinite(netMove) ? wti - netMove : null;
+        const netHigh = Number.isFinite(brent) && Number.isFinite(netMove) ? brent + netMove : null;
+
+        revalEl.textContent = Number.isFinite(buySafe)
+          ? `WTI ${fmtPrice(buySafe)}\n${formatDownLabel(buyMove)}`
+          : "--";
+        sellEl.textContent = Number.isFinite(sellSafe)
+          ? `Brent ${fmtPrice(sellSafe)}\n${formatUpLabel(sellMove)}`
+          : "--";
+        netEl.textContent = Number.isFinite(netLow) && Number.isFinite(netHigh)
+          ? `WTI ${fmtPrice(netLow)} / Brent ${fmtPrice(netHigh)}\n${formatNetLabel(netMove)}`
+          : "--";
+        const applyThreshold = (el, value, threshold) => {
+          el.classList.remove("good", "bad");
+          if (value === "--") {
+            return;
+          }
+          const numeric = Number(value);
+          if (!Number.isFinite(numeric)) {
+            return;
+          }
+          el.classList.add(numeric > threshold ? "good" : "bad");
+        };
+        applyThreshold(revalEl, buyValue, 8);
+        applyThreshold(sellEl, sellValue, 8);
+        applyThreshold(netEl, netValue, 10);
+      }
+
+      function resetStateUi(label = "No data") {
+        const setText = (id, value) => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.textContent = value;
+          }
+        };
+        latestStatePayload = null;
+        lastStateTimestamp = null;
+        setText("status", label);
+        setText("timestamp", "--");
+        setText("wti", "--");
+        setText("brent", "--");
+        setText("spread", "--");
+        setText("corr", "--");
+        setText("atr", "--");
+        setText("nav", "--");
+        setText("margin", "--");
+        setText("open-trades-count", "--");
+        setText("reval-buy", "--");
+        setText("reval-sell", "--");
+        setText("reval-net", "--");
+        setText("reval-raw", "--");
+        setText("closeout-raw", "--");
+        const shockEl = document.getElementById("shock");
+        if (shockEl) {
+          shockEl.textContent = "Volatility Shock: --";
+          shockEl.className = "pill";
+        }
+        if (riskList) {
+          clearChildren(riskList);
+        }
+        const modeBadge = document.querySelector(".badge");
+        if (modeBadge) {
+          modeBadge.textContent = "No data";
+        }
+        const pendingTable = document.getElementById("pending-orders");
+        const pendingDetail = document.getElementById("pending-detail");
+        if (pendingTable) {
+          clearChildren(pendingTable);
+          const row = document.createElement("tr");
+          const cell = document.createElement("td");
+          cell.colSpan = 5;
+          cell.textContent = "No pending orders";
+          row.appendChild(cell);
+          pendingTable.appendChild(row);
+        }
+        if (pendingDetail) {
+          pendingDetail.textContent = "";
+        }
+      }
+
+      async function fetchState() {
+        const mode = getOandaView();
+        const res = await apiFetch(`${apiBase}/state?mode=${encodeURIComponent(mode)}`);
+        if (!res.ok) {
+          resetStateUi("No data");
+          return;
+        }
+        const data = await res.json();
+        if (!data.payload) {
+          resetStateUi(data.status || "No data");
+          return;
+        }
+        const payload = data.payload;
+        if (payload.timestamp && payload.timestamp === lastStateTimestamp) {
+          return;
+        }
+        lastStateTimestamp = payload.timestamp || null;
+        latestStatePayload = payload;
+        const accountSnapshot = payload.account || {};
+        latestAccountSnapshot = {
+          nav: Number(accountSnapshot.nav),
+          balance: Number(accountSnapshot.balance),
+          margin_used: Number(accountSnapshot.margin_used),
+          closeout: Number(accountSnapshot.margin_closeout_position_value),
+        };
+        markUpdated("engine-status");
+        markUpdated("market-snapshot");
+        markUpdated("risk-signals");
+        markUpdated("account");
+        markUpdated("pending-orders");
+        document.getElementById("status").textContent = payload.status;
+        document.getElementById("timestamp").textContent = formatTimeEt(payload.timestamp);
+        document.getElementById("wti").textContent = formatNumber(payload.last_tick?.wti, 2);
+        document.getElementById("brent").textContent = formatNumber(payload.last_tick?.brent, 2);
+        document.getElementById("spread").textContent = formatNumber(payload.last_tick?.spread, 2);
+        document.getElementById("corr").textContent = formatNumber(payload.correlation, 2);
+        document.getElementById("atr").textContent = formatNumber(payload.atr_ratio, 2);
+        document.getElementById("shock").textContent = `Volatility Shock: ${payload.shock ? "ON" : "OFF"}`;
+        document.getElementById("shock").className = payload.shock ? "pill bad" : "pill good";
+        document.getElementById("nav").textContent = formatNumber(payload.account?.nav, 2);
+        document.getElementById("margin").textContent = formatNumber(payload.account?.margin_used, 2);
+        const marketStatus = document.getElementById("market-status");
+        if (marketStatus) {
+          const marketUnknown = payload.market_details?.market_open_unknown;
+          const marketLabel = marketUnknown
+            ? "Market status unknown"
+            : payload.market_open
+              ? "Market open"
+              : "Market closed";
+          const marketError =
+            payload.market_details?.error ||
+            payload.market_details?.pricing_error ||
+            payload.market_details?.pricing_status_error;
+          marketStatus.textContent = marketError ? `${marketLabel} · ${marketError}` : marketLabel;
+          marketStatus.className = marketUnknown ? "bad" : payload.market_open ? "good" : "bad";
+        }
+        const marketActivity = document.getElementById("market-activity");
+        if (marketActivity) {
+          const lastCandles = payload.market_details?.last_candles || {};
+          const candleAges = payload.market_details?.candle_age_seconds || {};
+          const entries = Object.keys(lastCandles).map(key => {
+            const when = formatTimeEt(lastCandles[key]);
+            const age = candleAges[key];
+            const ageText = Number.isFinite(age) ? ` (${Math.round(age / 60)}m ago)` : "";
+            return `${key}: ${when}${ageText}`;
+          });
+          marketActivity.textContent = entries.length
+            ? `Last candle: ${entries.join(" · ")}`
+            : payload.market_details?.last_candle_error
+              ? `Last candle: -- (${payload.market_details.last_candle_error})`
+              : "Last candle: --";
+        }
+        // Open trades count is driven by the /trades response instead of engine counters.
+        updateRevaluationWidgets(payload);
+        const modeBadge = document.querySelector(".badge");
+        if (modeBadge) {
+          const workerMode = data.mode ? data.mode.toUpperCase() : "DEMO";
+          modeBadge.textContent = payload.dry_run ? `Dry Run (${workerMode})` : `Worker ${workerMode}`;
+        }
+        renderRisk(payload);
+        renderPendingOrders(payload.pending_orders || []);
+
+      }
+
+      function renderPendingOrders(orders) {
+        const table = document.getElementById("pending-orders");
+        const detail = document.getElementById("pending-detail");
+        clearChildren(table);
+        latestPendingOrders = Array.isArray(orders) ? orders : [];
+        if (!orders.length) {
+          const row = document.createElement("tr");
+          const cell = document.createElement("td");
+          cell.colSpan = 5;
+          cell.textContent = "No pending orders";
+          row.appendChild(cell);
+          table.appendChild(row);
+          detail.textContent = "";
+          return;
+        }
+        const grouped = orders.reduce((acc, order) => {
+          const key = order.instrument || "UNKNOWN";
+          acc[key] = acc[key] || [];
+          acc[key].push(order);
+          return acc;
+        }, {});
+        const preferredOrder = [];
+        if (cachedConfig?.instrument_wti) {
+          preferredOrder.push(cachedConfig.instrument_wti);
+        }
+        if (
+          cachedConfig?.instrument_brent &&
+          cachedConfig.instrument_brent !== cachedConfig?.instrument_wti
+        ) {
+          preferredOrder.push(cachedConfig.instrument_brent);
+        }
+        const instruments = [
+          ...new Set([...preferredOrder, ...Object.keys(grouped)]),
+        ].filter(Boolean);
+        instruments.forEach(instrument => {
+          const group = grouped[instrument];
+          if (!group?.length) {
+            return;
+          }
+          const headerRow = document.createElement("tr");
+          headerRow.className = "instrument-group-row";
+          const headerCell = document.createElement("td");
+          headerCell.colSpan = 5;
+          headerCell.textContent = `${instrument} (${group.length})`;
+          headerRow.appendChild(headerCell);
+          table.appendChild(headerRow);
+          const sortedGroup = [...group].sort((a, b) => {
+            const priceA = Number(a.price);
+            const priceB = Number(b.price);
+            if (Number.isFinite(priceA) && Number.isFinite(priceB)) {
+              return priceA - priceB;
+            }
+            if (Number.isFinite(priceA)) {
+              return -1;
+            }
+            if (Number.isFinite(priceB)) {
+              return 1;
+            }
+            return 0;
+          });
+          sortedGroup.forEach(order => {
+            const row = document.createElement("tr");
+            appendTextCell(row, order.id ?? "-");
+            appendTextCell(row, order.instrument ?? "-");
+            appendTextCell(row, order.type ?? "-");
+            appendTextCell(row, order.units ?? "-");
+            appendTextCell(row, formatMaybeNumber(order.price, 2));
+            table.appendChild(row);
+          });
+        });
+        renderPendingDetail(orders);
+      }
+
+      function renderPendingDetail(orders) {
+        const detail = document.getElementById("pending-detail");
+        if (!detail) {
+          return;
+        }
+        const detailParts = [];
+        detailParts.push("Entry orders only");
+        if (Array.isArray(latestTradesPayload) && latestTradesPayload.length) {
+          const tpCount = latestTradesPayload.filter(t => t.take_profit_order_id || t.take_profit_price).length;
+          const slCount = latestTradesPayload.filter(t => t.stop_loss_order_id || t.stop_loss_price).length;
+          detailParts.push(`Attached TP: ${tpCount}`);
+          detailParts.push(`Attached SL: ${slCount}`);
+        }
+        if (orders[0]?.state) {
+          detailParts.push(`State: ${orders[0].state}`);
+        }
+        if (orders[0]?.time_in_force) {
+          detailParts.push(`TIF: ${orders[0].time_in_force}`);
+        }
+        if (orders[0]?.created_at) {
+          detailParts.push(`Created: ${orders[0].created_at}`);
+        }
+        detail.textContent = detailParts.join(" | ");
+      }
+
+      function formatEventDetails(event) {
+        if (!event) {
+          return "";
+        }
+        const meta = event.metadata || {};
+        if (event.event_type === "INDICATORS") {
+          const parts = [];
+          if (meta.atr_ratio !== undefined) {
+            parts.push(`atr_ratio=${Number(meta.atr_ratio).toFixed(2)}`);
+          }
+          if (meta.rsi_wti !== undefined) {
+            parts.push(`rsi_wti=${Number(meta.rsi_wti).toFixed(1)}`);
+          }
+          if (meta.rsi_brent !== undefined) {
+            parts.push(`rsi_brent=${Number(meta.rsi_brent).toFixed(1)}`);
+          }
+          if (meta.ema_fast_wti !== undefined && meta.ema_slow_wti !== undefined) {
+            parts.push(`ema_wti=${Number(meta.ema_fast_wti).toFixed(2)}/${Number(meta.ema_slow_wti).toFixed(2)}`);
+          }
+          if (meta.ema_fast_brent !== undefined && meta.ema_slow_brent !== undefined) {
+            parts.push(`ema_brent=${Number(meta.ema_fast_brent).toFixed(2)}/${Number(meta.ema_slow_brent).toFixed(2)}`);
+          }
+          if (!parts.length) {
+            return "";
+          }
+          return ` (${parts.join(", ")})`;
+        }
+        if (event.event_type === "ENTRY_BLOCKED") {
+          const details = [];
+          if (meta.instrument) {
+            details.push(`instrument=${meta.instrument}`);
+          }
+          if (meta.side) {
+            details.push(`side=${meta.side}`);
+          }
+          if (meta.price !== undefined) {
+            details.push(`price=${formatMaybeNumber(meta.price, 2)}`);
+          }
+          if (meta.gap !== undefined) {
+            details.push(`gap=${formatMaybeNumber(meta.gap, 2)}`);
+          }
+          if (meta.nearest !== undefined) {
+            details.push(`nearest=${formatMaybeNumber(meta.nearest, 2)}`);
+          }
+          if (!details.length) {
+            return "";
+          }
+          return ` (${details.join(", ")})`;
+        }
+        if (event.event_type === "EXIT_BLOCKED") {
+          const details = [];
+          if (meta.reason) {
+            details.push(`reason=${meta.reason}`);
+          }
+          if (meta.trade_id) {
+            details.push(`trade_id=${meta.trade_id}`);
+          }
+          if (meta.ticket) {
+            details.push(`ticket=${meta.ticket}`);
+          }
+          if (meta.instrument) {
+            details.push(`instrument=${meta.instrument}`);
+          }
+          if (meta.side) {
+            details.push(`side=${meta.side}`);
+          }
+          if (meta.pnl !== undefined) {
+            details.push(`pnl=${formatMaybeNumber(meta.pnl, 2)}`);
+          }
+          if (meta.min_profit_total !== undefined) {
+            details.push(`min_profit_total=${formatMaybeNumber(meta.min_profit_total, 2)}`);
+          }
+          if (meta.rsi_value !== undefined) {
+            details.push(`rsi=${formatMaybeNumber(meta.rsi_value, 2)}`);
+          }
+          if (meta.rsi_threshold !== undefined) {
+            details.push(`rsi_threshold=${formatMaybeNumber(meta.rsi_threshold, 0)}`);
+          }
+          if (meta.ema_fast !== undefined && meta.ema_slow !== undefined) {
+            details.push(`ema=${formatMaybeNumber(meta.ema_fast, 2)}/${formatMaybeNumber(meta.ema_slow, 2)}`);
+          }
+          if (meta.open_positions !== undefined) {
+            details.push(`open_positions=${meta.open_positions}`);
+          }
+          if (!details.length) {
+            return "";
+          }
+          return ` (${details.join(", ")})`;
+        }
+        return "";
+      }
+
+      function getEventsFilters() {
+        const search = document.getElementById("events-search")?.value?.trim() || "";
+        const eventType = document.getElementById("events-type")?.value?.trim() || "";
+        const instrument = document.getElementById("events-instrument")?.value?.trim() || "";
+        const fromVal = document.getElementById("events-from")?.value || "";
+        const toVal = document.getElementById("events-to")?.value || "";
+        const limitVal = Number(document.getElementById("events-limit")?.value || 50);
+        const limit = Number.isFinite(limitVal) ? Math.min(Math.max(limitVal, 10), 200) : 50;
+        const fromIso = fromVal ? new Date(fromVal).toISOString() : "";
+        const toIso = toVal ? new Date(toVal).toISOString() : "";
+        return { search, eventType, instrument, fromIso, toIso, limit };
+      }
+
+      function formatLocalDateTime(value) {
+        const pad = num => String(num).padStart(2, "0");
+        const year = value.getFullYear();
+        const month = pad(value.getMonth() + 1);
+        const day = pad(value.getDate());
+        const hours = pad(value.getHours());
+        const minutes = pad(value.getMinutes());
+        return `${year}-${month}-${day}T${hours}:${minutes}`;
+      }
+
+      function formatRangeDisplay(value) {
+        if (!value) {
+          return "--";
+        }
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) {
+          return value;
+        }
+        const pad = num => String(num).padStart(2, "0");
+        const year = date.getFullYear();
+        const month = pad(date.getMonth() + 1);
+        const day = pad(date.getDate());
+        const hours = pad(date.getHours());
+        const minutes = pad(date.getMinutes());
+        return `${year}-${month}-${day} ${hours}:${minutes}`;
+      }
+
+      function updateEventsRangeLabel() {
+        const fromVal = document.getElementById("events-from")?.value;
+        const toVal = document.getElementById("events-to")?.value;
+        const label = document.getElementById("events-range");
+        if (!label) {
+          return;
+        }
+        const fromText = formatRangeDisplay(fromVal);
+        const toText = formatRangeDisplay(toVal);
+        label.textContent = `Range: ${fromText} → ${toText} (ET)`;
+      }
+
+      function applyQuickRange(minutes) {
+        const now = new Date();
+        const from = new Date(now.getTime() - minutes * 60 * 1000);
+        const fromInput = document.getElementById("events-from");
+        const toInput = document.getElementById("events-to");
+        if (fromInput) {
+          fromInput.value = formatLocalDateTime(from);
+        }
+        if (toInput) {
+          toInput.value = formatLocalDateTime(now);
+        }
+        eventsOffset = 0;
+        fetchEvents();
+        updateEventsRangeLabel();
+      }
+
+      function getClosedFilters() {
+        const fromVal = document.getElementById("closed-from")?.value || "";
+        const toVal = document.getElementById("closed-to")?.value || "";
+        const limitVal = Number(document.getElementById("closed-limit")?.value || 50);
+        const limit = Number.isFinite(limitVal) ? Math.min(Math.max(limitVal, 10), 200) : 50;
+        const fromIso = fromVal ? new Date(fromVal).toISOString() : "";
+        const toIso = toVal ? new Date(toVal).toISOString() : "";
+        return { fromIso, toIso, limit };
+      }
+
+      function updateClosedRangeLabel() {
+        const fromVal = document.getElementById("closed-from")?.value;
+        const toVal = document.getElementById("closed-to")?.value;
+        const label = document.getElementById("closed-range");
+        if (!label) {
+          return;
+        }
+        const fromText = formatRangeDisplay(fromVal);
+        const toText = formatRangeDisplay(toVal);
+        label.textContent = `Range: ${fromText} → ${toText} (ET)`;
+      }
+
+      function applyClosedQuickRange(days) {
+        const now = new Date();
+        const from = new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
+        const fromInput = document.getElementById("closed-from");
+        const toInput = document.getElementById("closed-to");
+        if (fromInput) {
+          fromInput.value = formatLocalDateTime(from);
+        }
+        if (toInput) {
+          toInput.value = formatLocalDateTime(now);
+        }
+        fetchClosedExecutions();
+        updateClosedRangeLabel();
+      }
+
+      let eventsOffset = 0;
+
+      async function fetchEvents() {
+        const mode = getOandaView();
+        const filters = getEventsFilters();
+        const params = new URLSearchParams();
+        params.set("limit", String(filters.limit));
+        params.set("offset", String(eventsOffset));
+        params.set("mode", mode);
+        if (filters.search) {
+          params.set("q", filters.search);
+        }
+        if (filters.eventType) {
+          params.set("event_type", filters.eventType);
+        }
+        if (filters.instrument) {
+          params.set("instrument", filters.instrument);
+        }
+        if (filters.fromIso) {
+          params.set("from_ts", filters.fromIso);
+        }
+        if (filters.toIso) {
+          params.set("to_ts", filters.toIso);
+        }
+        const res = await apiFetch(`${apiBase}/events?${params.toString()}`);
+        if (!res.ok) {
+          return;
+        }
+        markUpdated("recent-events");
+        const data = await res.json();
+        const eventsEl = document.getElementById("events");
+        clearChildren(eventsEl);
+        const pageEl = document.getElementById("events-page");
+        if (pageEl) {
+          const start = data.events?.length ? eventsOffset + 1 : 0;
+          const end = data.events?.length ? eventsOffset + data.events.length : 0;
+          pageEl.textContent = `${start}–${end}`;
+        }
+        if (!data.events?.length) {
+          const row = document.createElement("tr");
+          const cell = document.createElement("td");
+          cell.colSpan = 3;
+          cell.textContent = "No events yet";
+          row.appendChild(cell);
+          eventsEl.appendChild(row);
+          return;
+        }
+        data.events.forEach(event => {
+          const row = document.createElement("tr");
+          appendTextCell(row, formatTimeEt(event.timestamp), "time");
+          appendTextCell(row, event.event_type, "type");
+          appendTextCell(row, `${event.message}${formatEventDetails(event)}`, "message");
+          eventsEl.appendChild(row);
+        });
+      }
+
+      async function fetchExecutions() {
+        const mode = getOandaView();
+        const res = await apiFetch(`${apiBase}/executions?limit=10&mode=${encodeURIComponent(mode)}`);
+        if (!res.ok) {
+          return;
+        }
+        markUpdated("recent-executions");
+        const data = await res.json();
+        const execEl = document.getElementById("executions");
+        if (!execEl) {
+          return;
+        }
+        clearChildren(execEl);
+        if (!data.events?.length) {
+          const row = document.createElement("tr");
+          const cell = document.createElement("td");
+          cell.colSpan = 7;
+          cell.textContent = "No executions yet";
+          row.appendChild(cell);
+          execEl.appendChild(row);
+          return;
+        }
+        data.events.forEach(event => {
+          const meta = event.metadata || {};
+          const units = Number(meta.units);
+          const side = Number.isFinite(units) && units < 0 ? "SELL" : "BUY";
+          const row = document.createElement("tr");
+          appendTextCell(row, formatTimeEt(event.timestamp), "time");
+          appendTextCell(row, side, "side");
+          appendTextCell(row, meta.instrument ?? "-", "instrument");
+          appendTextCell(row, Number.isFinite(units) ? Math.abs(units) : "-", "units");
+          const priceValue =
+            meta.fill_price ?? meta.order_price ?? meta.price ?? meta.entry_price;
+          appendTextCell(row, formatMaybeNumber(priceValue, 2), "price");
+          appendTextCell(row, meta.ticket ?? meta.order_id ?? meta.trade_id ?? "-", "ticket");
+          appendTextCell(row, formatProfit(meta.profit ?? meta.pnl), "profit");
+          execEl.appendChild(row);
+        });
+      }
+
+      async function fetchClosedExecutions() {
+        const mode = getOandaView();
+        const filters = getClosedFilters();
+        const params = new URLSearchParams();
+        params.set("limit", String(filters.limit));
+        params.set("mode", mode);
+        if (filters.fromIso) {
+          params.set("from_ts", filters.fromIso);
+        }
+        if (filters.toIso) {
+          params.set("to_ts", filters.toIso);
+        }
+        const res = await apiFetch(`${apiBase}/executions/closed?${params.toString()}`);
+        if (!res.ok) {
+          return;
+        }
+        markUpdated("closed-today");
+        const data = await res.json();
+        const closedEl = document.getElementById("closed-executions");
+        if (!closedEl) {
+          return;
+        }
+        clearChildren(closedEl);
+        if (!data.events?.length) {
+          const row = document.createElement("tr");
+          const cell = document.createElement("td");
+          cell.colSpan = 7;
+          cell.textContent = "No closed trades yet";
+          row.appendChild(cell);
+          closedEl.appendChild(row);
+          return;
+        }
+        data.events.forEach(event => {
+          const meta = event.metadata || {};
+          const units = Number(meta.units);
+          const positionSide = meta.position_side;
+          let positionLabel = "-";
+          if (positionSide === "BUY") {
+            positionLabel = "LONG";
+          } else if (positionSide === "SELL") {
+            positionLabel = "SHORT";
+          } else if (Number.isFinite(units)) {
+            positionLabel = units < 0 ? "SHORT" : "LONG";
+          }
+          const row = document.createElement("tr");
+          appendTextCell(row, formatTimeEt(event.timestamp), "time");
+          appendTextCell(row, positionLabel, "side");
+          appendTextCell(row, meta.instrument ?? "-", "instrument");
+          appendTextCell(row, Number.isFinite(units) ? Math.abs(units) : "-", "units");
+          const priceValue =
+            meta.fill_price ?? meta.order_price ?? meta.price ?? meta.entry_price;
+          appendTextCell(row, formatMaybeNumber(priceValue, 2), "price");
+          appendTextCell(row, meta.ticket ?? meta.order_id ?? "-", "ticket");
+          appendTextCell(row, formatProfit(meta.profit), "profit");
+          closedEl.appendChild(row);
+        });
+      }
+
+      async function fetchMonitor() {
+        const mode = getOandaView();
+        const res = await apiFetch(`${apiBase}/monitor/oanda?mode=${encodeURIComponent(mode)}`);
+        if (!res.ok) {
+          return;
+        }
+        markUpdated("oanda-monitor");
+        const data = await res.json();
+        renderMonitor(data);
+      }
+
+      function renderMonitor(data) {
+        if (!data) {
+          return;
+        }
+        const warningEl = document.getElementById("oanda-monitor-warning");
+        const outageEl = document.getElementById("oanda-outage-banner");
+        const stats = data.counts || {};
+        document.getElementById("monitor-5m").textContent = stats.last_5m ?? 0;
+        document.getElementById("monitor-10m").textContent = stats.last_10m ?? 0;
+        document.getElementById("monitor-30m").textContent = stats.last_30m ?? 0;
+        document.getElementById("monitor-60m").textContent = stats.last_60m ?? 0;
+        document.getElementById("monitor-since-start").textContent =
+          data.since_start ?? 0;
+        const metaEl = document.getElementById("monitor-meta");
+        if (metaEl) {
+          const path = data.last_metadata?.path || "-";
+          const status = data.last_metadata?.status || "-";
+          const elapsed = data.last_metadata?.elapsed_seconds;
+          const seen = data.last_seen ? formatTimeEt(data.last_seen) : "--";
+          const elapsedText = elapsed !== undefined ? `${elapsed}s` : "-";
+          metaEl.textContent = `Last call ${seen}: ${path} [${status}] (${elapsedText})`;
+          const startLine = `Since start ${formatTimeEt(data.start_time)}`;
+          metaEl.textContent = `${metaEl.textContent} | ${startLine}`;
+        }
+        const error = data.poll_error;
+        const errorTs = error?.timestamp ? Date.parse(error.timestamp) : null;
+        const lastSeenTs = data.last_seen ? Date.parse(data.last_seen) : null;
+        const nowTs = Date.now();
+        const isStaleError =
+          errorTs !== null && (nowTs - errorTs > 10 * 60 * 1000);
+        const hasRecovered =
+          errorTs !== null && lastSeenTs !== null && lastSeenTs > errorTs;
+
+        if (warningEl) {
+          if (error?.timestamp && !isStaleError && !hasRecovered) {
+            const errorTime = formatTimeEt(error.timestamp);
+            const stage = error.metadata?.stage ? ` (${error.metadata.stage})` : "";
+            const message = error.metadata?.error || error.message || "Polling error";
+            warningEl.textContent = `OANDA polling error${stage} at ${errorTime}: ${message}`;
+            warningEl.classList.remove("hidden");
+          } else {
+            warningEl.textContent = "";
+            warningEl.classList.add("hidden");
+          }
+        }
+        if (outageEl) {
+          const errorText = error?.metadata?.error || error?.message || "";
+          const statusMatch = errorText.match(/\b(5\d\d)\b/);
+          const isServerError = statusMatch !== null || errorText.includes("Server Error");
+          if (error?.timestamp && isServerError && !isStaleError && !hasRecovered) {
+            const errorTime = formatTimeEt(error.timestamp);
+            outageEl.textContent = `OANDA API unavailable (5xx) at ${errorTime}. Worker is paused until OANDA recovers.`;
+            outageEl.classList.remove("hidden");
+          } else {
+            outageEl.textContent = "";
+            outageEl.classList.add("hidden");
+          }
+        }
+      }
+
+
+      async function fetchConfig() {
+        const res = await apiFetch(`${apiBase}/config`);
+        if (!res.ok) {
+          return;
+        }
+        cachedConfig = await res.json();
+      }
+
+      async function fetchControls(force = false) {
+        const mode = getOandaView();
+        const res = await apiFetch(`${apiBase}/controls?mode=${encodeURIComponent(mode)}`);
+        if (!res.ok) {
+          return;
+        }
+        const data = await res.json();
+        cachedControls = data.controls || {};
+        if (!force && (controlsEditing || controlsDirty)) {
+          return;
+        }
+        ctrlTradingEnabled.checked = cachedControls.trading_enabled !== false;
+        ctrlPause.checked = Boolean(cachedControls.pause_entries);
+        ctrlLong.value = cachedControls.long_instrument || "WTI";
+        syncShortInstrument(ctrlLong.value);
+        ctrlGapWti.value = cachedControls.min_wti_gap ?? "";
+        ctrlGapBrent.value = cachedControls.min_brent_gap ?? "";
+        ctrlMaxTrades.value = cachedControls.max_trades_per_day ?? "";
+        ctrlMaxTradesSide.value = cachedControls.max_trades_per_side ?? "";
+        ctrlMinTime.value = cachedControls.min_time_between_trades_min ?? "";
+        ctrlMaxLimit.value = cachedControls.max_limit_orders ?? "";
+        ctrlTrailingGap.value = cachedControls.trailing_exit_gap ?? "";
+        ctrlExposure.value = cachedControls.max_combined_exposure_pct ?? "";
+        ctrlCorrMin.value = cachedControls.correlation_min ?? "";
+        ctrlSpreadPause.value = cachedControls.spread_pause_threshold ?? "";
+        ctrlSpreadResumeLow.value = cachedControls.spread_resume_low ?? "";
+        ctrlSpreadResumeHigh.value = cachedControls.spread_resume_high ?? "";
+        lastLongValue = ctrlLong.value;
+        controlsDirty = false;
+      }
+
+      ctrlSave.addEventListener("click", async () => {
+        const mode = getOandaView();
+        syncShortInstrument(ctrlLong.value);
+        const payload = {
+          trading_enabled: ctrlTradingEnabled.checked,
+          pause_entries: ctrlPause.checked,
+          long_instrument: ctrlLong.value,
+          short_instrument: ctrlShort.value,
+          min_wti_gap: ctrlGapWti.value ? Number(ctrlGapWti.value) : undefined,
+          min_brent_gap: ctrlGapBrent.value ? Number(ctrlGapBrent.value) : undefined,
+          max_trades_per_day: ctrlMaxTrades.value ? Number(ctrlMaxTrades.value) : undefined,
+          max_trades_per_side: ctrlMaxTradesSide.value ? Number(ctrlMaxTradesSide.value) : undefined,
+          min_time_between_trades_min: ctrlMinTime.value ? Number(ctrlMinTime.value) : undefined,
+          max_limit_orders: ctrlMaxLimit.value ? Number(ctrlMaxLimit.value) : undefined,
+          trailing_exit_gap: ctrlTrailingGap.value ? Number(ctrlTrailingGap.value) : undefined,
+          max_combined_exposure_pct: ctrlExposure.value ? Number(ctrlExposure.value) : undefined,
+          correlation_min: ctrlCorrMin.value ? Number(ctrlCorrMin.value) : undefined,
+          spread_pause_threshold: ctrlSpreadPause.value ? Number(ctrlSpreadPause.value) : undefined,
+          spread_resume_low: ctrlSpreadResumeLow.value ? Number(ctrlSpreadResumeLow.value) : undefined,
+          spread_resume_high: ctrlSpreadResumeHigh.value ? Number(ctrlSpreadResumeHigh.value) : undefined,
+        };
+        const res = await apiFetch(`${apiBase}/controls?mode=${encodeURIComponent(mode)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) {
+          ctrlStatus.textContent = "Failed to apply controls.";
+          return;
+        }
+        ctrlStatus.textContent = "Controls updated.";
+        controlsDirty = false;
+        await fetchControls(true);
+      });
+      ctrlReset.addEventListener("click", async () => {
+        if (!cachedConfig) {
+          ctrlStatus.textContent = "Defaults not loaded yet.";
+          return;
+        }
+        ctrlTradingEnabled.checked = true;
+        ctrlPause.checked = false;
+        ctrlLong.value = cachedConfig.long_instrument || "WTI";
+        syncShortInstrument(ctrlLong.value);
+        ctrlGapWti.value = cachedConfig.min_wti_gap ?? "";
+        ctrlGapBrent.value = cachedConfig.min_brent_gap ?? "";
+        ctrlMaxTrades.value = cachedConfig.max_trades_per_day ?? "";
+        ctrlMaxTradesSide.value = cachedConfig.max_trades_per_side ?? "";
+        ctrlMinTime.value = cachedConfig.min_time_between_trades_min ?? "";
+        ctrlMaxLimit.value = cachedConfig.max_limit_orders ?? "";
+        ctrlTrailingGap.value = cachedConfig.trailing_exit_gap ?? "";
+        ctrlExposure.value = cachedConfig.max_combined_exposure_pct ?? "";
+        ctrlCorrMin.value = cachedConfig.correlation_min ?? "";
+        ctrlSpreadPause.value = cachedConfig.spread_pause_threshold ?? "";
+        ctrlSpreadResumeLow.value = cachedConfig.spread_resume_low ?? "";
+        ctrlSpreadResumeHigh.value = cachedConfig.spread_resume_high ?? "";
+        lastLongValue = ctrlLong.value;
+        controlsDirty = true;
+        ctrlStatus.textContent = "Defaults loaded. Click Apply Controls to activate.";
+      });
+      async function canSwitchDirection() {
+        const mode = getOandaView();
+        const positionsRes = await apiFetch(`${apiBase}/positions?mode=${encodeURIComponent(mode)}`);
+        const stateRes = await apiFetch(`${apiBase}/state?mode=${encodeURIComponent(mode)}`);
+        if (!positionsRes.ok || !stateRes.ok) {
+          return { allow: false, message: "Unable to verify live positions/orders. Try again." };
+        }
+        const positionsData = await positionsRes.json();
+        const stateData = await stateRes.json();
+        const positionsCount = positionsData.positions?.length || 0;
+        const pendingCount = stateData.payload?.pending_orders?.length || 0;
+        if (positionsCount === 0 && pendingCount === 0) {
+          return { allow: true };
+        }
+        return {
+          allow: false,
+          message: `Open positions (${positionsCount}) or pending orders (${pendingCount}) exist.`,
+          positionsCount,
+          pendingCount,
+        };
+      }
+
+      ctrlLong.addEventListener("change", async () => {
+        const nextValue = ctrlLong.value;
+        const check = await canSwitchDirection();
+        if (check.allow) {
+          syncShortInstrument(nextValue);
+          lastLongValue = nextValue;
+          return;
+        }
+        alert("Direction change not allowed while open positions or pending orders exist. Close them first.");
+        ctrlLong.value = lastLongValue;
+        syncShortInstrument(lastLongValue);
+      });
+
+      function renderRisk(payload) {
+        if (!cachedConfig) {
+          return;
+        }
+        const entries = [];
+        const volBlocked = payload.atr_ratio >= cachedConfig.vol_atr_multiplier;
+        const shock = payload.shock;
+        const corrMin = cachedControls?.correlation_min ?? cachedConfig.correlation_min;
+        const corrLow = payload.correlation < corrMin;
+        const spreadPaused = payload.paused;
+        const newsBlocked = payload.news_blackout;
+        const manualPause = cachedControls?.pause_entries;
+        const tradingEnabled = cachedControls?.trading_enabled !== false;
+        const pendingCount = payload.pending_orders ? payload.pending_orders.length : 0;
+        const tradesToday = payload.trades_today ?? 0;
+        const buyTrades = payload.buy_trades_today ?? 0;
+        const sellTrades = payload.sell_trades_today ?? 0;
+        entries.push({
+          name: "Trading Enabled",
+          value: tradingEnabled ? "ON" : "OFF",
+          ok: tradingEnabled,
+        });
+        if (payload.market_open !== undefined) {
+          entries.push({
+            name: "Market Status",
+            value: payload.market_open ? "OPEN" : "CLOSED",
+            ok: payload.market_open,
+          });
+        }
+        entries.push({
+          name: "Volatility",
+          value: `${formatNumber(payload.atr_ratio, 2)} / ${formatNumber(cachedConfig.vol_atr_multiplier, 2)}`,
+          ok: !volBlocked,
+        });
+        entries.push({
+          name: "Volatility Shock",
+          value: shock ? "ON" : "OFF",
+          ok: !shock,
+        });
+        entries.push({
+          name: "Correlation",
+          value: `${formatNumber(payload.correlation, 2)} / ${formatNumber(corrMin, 2)}`,
+          ok: !corrLow,
+        });
+        entries.push({
+          name: "Spread Pause",
+          value: spreadPaused ? "ON" : "OFF",
+          ok: !spreadPaused,
+        });
+        entries.push({
+          name: "News Blackout",
+          value: newsBlocked ? "ON" : "OFF",
+          ok: !newsBlocked,
+        });
+        entries.push({
+          name: "Manual Pause",
+          value: manualPause ? "ON" : "OFF",
+          ok: !manualPause,
+        });
+        entries.push({
+          name: "Pending Orders",
+          value: pendingCount ? `${pendingCount}` : "0",
+          ok: pendingCount === 0,
+        });
+        const maxTrades = cachedControls?.max_trades_per_day ?? cachedConfig.max_trades_per_day;
+        const maxPerSide = cachedControls?.max_trades_per_side ?? cachedConfig.max_trades_per_side;
+        entries.push({
+          name: "Orders Today (fills)",
+          value: `${tradesToday} / ${maxTrades}`,
+          ok: tradesToday < maxTrades,
+        });
+        entries.push({
+          name: "Buy Orders",
+          value: `${buyTrades} / ${maxPerSide}`,
+          ok: buyTrades < maxPerSide,
+        });
+        entries.push({
+          name: "Sell Orders",
+          value: `${sellTrades} / ${maxPerSide}`,
+          ok: sellTrades < maxPerSide,
+        });
+        clearChildren(riskList);
+        entries.forEach(item => {
+          appendRiskRow(riskList, item.name, item.value, item.ok);
+        });
+      }
+
+      async function fetchAnalytics() {
+        const mode = getOandaView();
+        const res = await apiFetch(`${apiBase}/analytics?limit=120&mode=${encodeURIComponent(mode)}`);
+        if (!res.ok) {
+          return;
+        }
+        markUpdated("operations-risk-console");
+        const data = await res.json();
+        renderChart(data.points || []);
+      }
+
+      function renderCandles(target, candles) {
+        if (!target) {
+          return;
+        }
+        clearChildren(target);
+        if (!candles?.length) {
+          const row = document.createElement("tr");
+          const cell = document.createElement("td");
+          cell.colSpan = 5;
+          cell.textContent = "No candles";
+          row.appendChild(cell);
+          target.appendChild(row);
+          return;
+        }
+        candles.forEach(candle => {
+          const row = document.createElement("tr");
+          appendTextCell(row, candle.time?.slice(0, 10) || "-");
+          appendTextCell(row, formatNumber(candle.open, 2));
+          appendTextCell(row, formatNumber(candle.high, 2));
+          appendTextCell(row, formatNumber(candle.low, 2));
+          appendTextCell(row, formatNumber(candle.close, 2));
+          target.appendChild(row);
+        });
+      }
+
+      async function fetchCandles() {
+        if (!cachedConfig) {
+          return;
+        }
+        const mode = getOandaView();
+        const [wtiRes, brentRes] = await Promise.all([
+          apiFetch(
+            `${apiBase}/candles?instrument=${encodeURIComponent(
+              cachedConfig.instrument_wti
+            )}&granularity=D&count=7&mode=${encodeURIComponent(mode)}`
+          ),
+          apiFetch(
+            `${apiBase}/candles?instrument=${encodeURIComponent(
+              cachedConfig.instrument_brent
+            )}&granularity=D&count=7&mode=${encodeURIComponent(mode)}`
+          ),
+        ]);
+        if (wtiRes.ok) {
+          const data = await wtiRes.json();
+          renderCandles(wtiCandles, data.candles);
+          markUpdated("wti-candles");
+        }
+        if (brentRes.ok) {
+          const data = await brentRes.json();
+          renderCandles(brentCandles, data.candles);
+          markUpdated("brent-candles");
+        }
+      }
+
+      async function fetchStatus() {
+        const mode = getOandaView();
+        const res = await apiFetch(`${apiBase}/status?mode=${encodeURIComponent(mode)}`);
+        if (!res.ok) {
+          renderInfraStatus(null);
+          return;
+        }
+        markUpdated("engine-status");
+        const data = await res.json();
+        renderInfraStatus(data);
+      }
+
+      function renderChart(points) {
+        clearChildren(chartSeries);
+        if (!points.length) {
+          chartSeries.textContent = "No data yet.";
+          return;
+        }
+        const wtiValues = points.map(p => p.wti);
+        const brentValues = points.map(p => p.brent);
+        const spreadValues = points.map(p => p.spread);
+        const allValues = wtiValues.concat(brentValues, spreadValues).filter(v => v !== null && v !== undefined);
+        const min = Math.min(...allValues);
+        const max = Math.max(...allValues);
+        const width = chartSeries.clientWidth || 300;
+        const height = 140;
+        const step = width / Math.max(points.length - 1, 1);
+        const scale = value => {
+          if (max === min) {
+            return height / 2;
+          }
+          return height - ((value - min) / (max - min)) * height;
+        };
+        const createLine = (values, color) => {
+          const coords = values.map((v, i) => `${i * step},${scale(v)}`).join(" ");
+          const poly = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+          poly.setAttribute("fill", "none");
+          poly.setAttribute("stroke", color);
+          poly.setAttribute("stroke-width", "2");
+          poly.setAttribute("points", coords);
+          return poly;
+        };
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("width", "100%");
+        svg.setAttribute("height", `${height}`);
+        svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+        svg.setAttribute("preserveAspectRatio", "none");
+        svg.appendChild(createLine(wtiValues, "#ffb545"));
+        svg.appendChild(createLine(brentValues, "#3de0b1"));
+        svg.appendChild(createLine(spreadValues, "#93a4af"));
+        chartSeries.appendChild(svg);
+      }
+
+      async function fetchNews() {
+        const res = await apiFetch(`${apiBase}/news`);
+        if (!res.ok) {
+          return;
+        }
+        markUpdated("operations-risk-console");
+        const data = await res.json();
+        const providerLabel = data.provider ? ` (${data.provider})` : "";
+        const statusLabel = data.warning === "rate_limited"
+          ? "RATE LIMITED"
+          : data.status
+            ? data.status.toUpperCase()
+            : "UNKNOWN";
+        const messageLabel = data.message ? ` - ${data.message}` : "";
+        const updatedAt = data.cached_at || data.last_updated;
+        const updatedLabel = updatedAt ? ` · last updated ${formatTimeEt(updatedAt)}` : "";
+        newsStatus.textContent = `${statusLabel}${providerLabel}${messageLabel}${updatedLabel}`;
+        if (!data.events?.length) {
+          if (data.warning === "rate_limited") {
+            newsList.textContent = "Rate limited; no cached headlines available yet.";
+          } else {
+            newsList.textContent = data.status === "enabled" ? "No recent news." : "News feed disabled.";
+          }
+          return;
+        }
+        clearChildren(newsList);
+        data.events.forEach((item, index) => {
+          const line = document.createElement("div");
+          line.textContent = `${item.time} - ${item.title}`;
+          newsList.appendChild(line);
+          if (index < data.events.length - 1) {
+            const spacer = document.createElement("div");
+            spacer.style.height = "4px";
+            newsList.appendChild(spacer);
+          }
+        });
+      }
+
+      async function fetchPositions() {
+        const mode = getOandaView();
+        const res = await apiFetch(`${apiBase}/positions?mode=${encodeURIComponent(mode)}`);
+        const positionsEl = document.getElementById("positions");
+        if (!res.ok) {
+          latestPositionsCount = null;
+          latestPositionsLoaded = false;
+          if (latestStatePayload) {
+            renderRisk(latestStatePayload);
+          }
+          clearChildren(positionsEl);
+          const row = document.createElement("tr");
+          const cell = document.createElement("td");
+          cell.colSpan = 4;
+          cell.textContent = "Unable to load positions";
+          row.appendChild(cell);
+          positionsEl.appendChild(row);
+          return;
+        }
+        markUpdated("open-positions");
+        const data = await res.json();
+        clearChildren(positionsEl);
+        if (Array.isArray(data.positions)) {
+          latestPositionsCount = data.positions.length;
+          latestPositionsLoaded = true;
+        } else {
+          latestPositionsCount = null;
+          latestPositionsLoaded = false;
+        }
+        if (latestStatePayload) {
+          renderRisk(latestStatePayload);
+        }
+        if (oandaPositionsLabel) {
+          oandaPositionsLabel.textContent = mode === "live" ? "Live" : "Demo";
+        }
+        if (!data.positions?.length) {
+          const row = document.createElement("tr");
+          const cell = document.createElement("td");
+          cell.colSpan = 4;
+          cell.textContent = data?.message || "No open positions";
+          row.appendChild(cell);
+          positionsEl.appendChild(row);
+          return;
+        }
+        data.positions.forEach(p => {
+          const row = document.createElement("tr");
+          appendTextCell(row, p.instrument);
+          appendTextCell(row, p.side);
+          appendTextCell(row, p.units);
+          appendTextCell(row, formatMaybeNumber(p.entry_price, 2));
+          positionsEl.appendChild(row);
+        });
+      }
+
+      async function fetchTrades() {
+        const mode = getOandaView();
+        const res = await apiFetch(`${apiBase}/trades?mode=${encodeURIComponent(mode)}`);
+        const tradesEl = document.getElementById("trades");
+        const tradesDetail = document.getElementById("trades-detail");
+        if (!res.ok) {
+          clearChildren(tradesEl);
+          const row = document.createElement("tr");
+          const cell = document.createElement("td");
+          cell.colSpan = 6;
+          cell.textContent = "Unable to load trades";
+          row.appendChild(cell);
+          tradesEl.appendChild(row);
+          if (tradesDetail) {
+            tradesDetail.textContent = "";
+          }
+          return;
+        }
+        markUpdated("open-trades");
+        const data = await res.json();
+        latestTradesPayload = Array.isArray(data.trades) ? data.trades : [];
+        renderPendingDetail(latestPendingOrders);
+        clearChildren(tradesEl);
+        if (oandaTradesLabel) {
+          oandaTradesLabel.textContent = mode === "live" ? "Live" : "Demo";
+        }
+        if (!data.trades?.length) {
+          const row = document.createElement("tr");
+          const cell = document.createElement("td");
+          cell.colSpan = 6;
+          cell.textContent = data?.message || "No open trades";
+          row.appendChild(cell);
+          tradesEl.appendChild(row);
+          const tradesCount = document.getElementById("open-trades-count");
+          if (tradesCount) {
+            tradesCount.textContent = "0";
+          }
+          if (tradesDetail) {
+            tradesDetail.textContent = "";
+          }
+          return;
+        }
+        const tradesCount = document.getElementById("open-trades-count");
+        if (tradesCount) {
+          tradesCount.textContent = String(data.trades.length);
+        }
+        const grouped = data.trades.reduce((acc, trade) => {
+          const key = trade.instrument || "UNKNOWN";
+          acc[key] = acc[key] || [];
+          acc[key].push(trade);
+          return acc;
+        }, {});
+        const preferredOrder = [];
+        if (cachedConfig?.instrument_wti) {
+          preferredOrder.push(cachedConfig.instrument_wti);
+        }
+        if (
+          cachedConfig?.instrument_brent &&
+          cachedConfig.instrument_brent !== cachedConfig?.instrument_wti
+        ) {
+          preferredOrder.push(cachedConfig.instrument_brent);
+        }
+        const instruments = [
+          ...new Set([...preferredOrder, ...Object.keys(grouped)]),
+        ].filter(Boolean);
+        instruments.forEach(instrument => {
+          const group = grouped[instrument];
+          if (!group?.length) {
+            return;
+          }
+          const headerRow = document.createElement("tr");
+          headerRow.className = "instrument-group-row";
+          const headerCell = document.createElement("td");
+          headerCell.colSpan = 6;
+          headerCell.textContent = `${instrument} (${group.length})`;
+          headerRow.appendChild(headerCell);
+          tradesEl.appendChild(headerRow);
+          const sortedGroup = [...group].sort((a, b) => {
+            const priceA = Number(a.entry_price);
+            const priceB = Number(b.entry_price);
+            if (Number.isFinite(priceA) && Number.isFinite(priceB)) {
+              return priceA - priceB;
+            }
+            if (Number.isFinite(priceA)) {
+              return -1;
+            }
+            if (Number.isFinite(priceB)) {
+              return 1;
+            }
+            return 0;
+          });
+          sortedGroup.forEach(t => {
+            const row = document.createElement("tr");
+            appendTextCell(row, t.ticket ?? "--");
+            appendTextCell(row, t.instrument);
+            appendTextCell(row, t.side);
+            appendTextCell(row, t.units);
+            appendTextCell(row, formatMaybeNumber(t.entry_price, 2));
+            appendTextCell(row, formatMaybeNumber(t.pnl, 2));
+            tradesEl.appendChild(row);
+          });
+        });
+        if (tradesDetail) {
+          const meta = data.trades[0] || {};
+          const detailParts = [];
+          if (meta.state) {
+            detailParts.push(`State: ${meta.state}`);
+          }
+          if (meta.time_in_force) {
+            detailParts.push(`TIF: ${meta.time_in_force}`);
+          }
+          if (meta.opened_at) {
+            detailParts.push(`Opened: ${meta.opened_at}`);
+          }
+          tradesDetail.textContent = detailParts.join(" | ");
+        }
+      }
+
+      async function fetchOandaAccount() {
+        const mode = getOandaView();
+        const label = mode === "live" ? "Live" : "Demo";
+        const oandaCard = document.getElementById("oanda-account-card");
+        if (oandaModeLabel) {
+          oandaModeLabel.textContent = label;
+        }
+        const res = await apiFetch(`${apiBase}/oanda/account?mode=${encodeURIComponent(mode)}`);
+        if (!res.ok) {
+          if (oandaCard) {
+            oandaCard.classList.remove("hidden");
+          }
+          if (oandaAccountStatus) {
+            oandaAccountStatus.textContent = "Unable to load OANDA account.";
+          }
+          if (oandaBalance) {
+            oandaBalance.textContent = "--";
+          }
+          if (oandaNav) {
+            oandaNav.textContent = "--";
+          }
+          if (oandaMargin) {
+            oandaMargin.textContent = "--";
+          }
+          if (oandaCloseout) {
+            oandaCloseout.textContent = "--";
+          }
+          return;
+        }
+        markUpdated("oanda-account");
+        const data = await res.json();
+        if (data.status !== "ok") {
+          if (oandaCard) {
+            oandaCard.classList.remove("hidden");
+          }
+          if (oandaAccountStatus) {
+            oandaAccountStatus.textContent = data.message || "OANDA account not configured.";
+          }
+          if (oandaBalance) {
+            oandaBalance.textContent = "--";
+          }
+          if (oandaNav) {
+            oandaNav.textContent = "--";
+          }
+          if (oandaMargin) {
+            oandaMargin.textContent = "--";
+          }
+          if (oandaCloseout) {
+            oandaCloseout.textContent = "--";
+          }
+          return;
+        }
+        const account = data.account || {};
+        const snap = latestAccountSnapshot || {};
+        const near = (a, b, tol = 0.05) =>
+          Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) <= tol;
+        const matchesSnapshot =
+          near(Number(account.nav), snap.nav) &&
+          near(Number(account.balance), snap.balance) &&
+          near(Number(account.margin_used), snap.margin_used) &&
+          near(Number(account.margin_closeout_position_value), snap.closeout);
+        if (oandaCard) {
+          oandaCard.classList.toggle("hidden", matchesSnapshot);
+        }
+        if (oandaBalance) {
+          oandaBalance.textContent = formatMaybeNumber(account.balance, 2);
+        }
+        if (oandaNav) {
+          oandaNav.textContent = formatMaybeNumber(account.nav, 2);
+        }
+        if (oandaMargin) {
+          oandaMargin.textContent = formatMaybeNumber(account.margin_used, 2);
+        }
+        if (oandaCloseout) {
+          oandaCloseout.textContent = formatMaybeNumber(account.margin_closeout_position_value, 2);
+        }
+        if (oandaAccountStatus) {
+          oandaAccountStatus.textContent = `${label} account loaded.`;
+        }
+      }
+
+      async function refresh() {
+        await refreshOandaViewAvailability();
+        await Promise.all([
+          fetchState(),
+          fetchEvents(),
+          fetchExecutions(),
+          fetchClosedExecutions(),
+          fetchPositions(),
+          fetchTrades(),
+          fetchOandaAccount(),
+          fetchConfig(),
+          fetchControls(),
+          fetchAnalytics(),
+          fetchNews(),
+          fetchStatus(),
+          fetchMonitor(),
+          fetchCandles(),
+        ]);
+        updateEventsRangeLabel();
+        updateClosedRangeLabel();
+      }
+
+      async function bootstrap() {
+        if (getAuthToken()) {
+          const res = await apiFetch(`${apiBase}/config`);
+          if (res.ok) {
+            hideLogin();
+            await refresh();
+            return;
+          }
+        }
+        showLogin("Login required.");
+      }
+
+      bootstrap();
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          stopPolling();
+          return;
+        }
+        if (getAuthToken()) {
+          startPolling();
+        }
+      });
+
+      const eventsApply = document.getElementById("events-apply");
+      const eventsPrev = document.getElementById("events-prev");
+      const eventsNext = document.getElementById("events-next");
+      if (eventsApply) {
+        eventsApply.addEventListener("click", () => {
+          eventsOffset = 0;
+          fetchEvents();
+        });
+      }
+      const eventsReset = document.getElementById("events-reset");
+      if (eventsReset) {
+        eventsReset.addEventListener("click", () => {
+          const inputs = [
+            "events-search",
+            "events-type",
+            "events-instrument",
+            "events-from",
+            "events-to",
+          ];
+          inputs.forEach(id => {
+            const input = document.getElementById(id);
+            if (input) {
+              input.value = "";
+            }
+          });
+          const limitInput = document.getElementById("events-limit");
+          if (limitInput) {
+            limitInput.value = "50";
+          }
+          eventsOffset = 0;
+          fetchEvents();
+          updateEventsRangeLabel();
+        });
+      }
+
+      const closedApply = document.getElementById("closed-apply");
+      if (closedApply) {
+        closedApply.addEventListener("click", () => {
+          fetchClosedExecutions();
+          updateClosedRangeLabel();
+        });
+      }
+      const closedReset = document.getElementById("closed-reset");
+      if (closedReset) {
+        closedReset.addEventListener("click", () => {
+          ["closed-from", "closed-to"].forEach(id => {
+            const input = document.getElementById(id);
+            if (input) {
+              input.value = "";
+            }
+          });
+          const limitInput = document.getElementById("closed-limit");
+          if (limitInput) {
+            limitInput.value = "50";
+          }
+          fetchClosedExecutions();
+          updateClosedRangeLabel();
+        });
+      }
+      if (eventsPrev) {
+        eventsPrev.addEventListener("click", () => {
+          const limit = getEventsFilters().limit;
+          eventsOffset = Math.max(0, eventsOffset - limit);
+          fetchEvents();
+        });
+      }
+      if (eventsNext) {
+        eventsNext.addEventListener("click", () => {
+          const limit = getEventsFilters().limit;
+          eventsOffset = eventsOffset + limit;
+          fetchEvents();
+        });
+      }
+      document.querySelectorAll(".event-quick [data-range-min]").forEach(button => {
+        button.addEventListener("click", () => {
+          const minutes = Number(button.getAttribute("data-range-min") || 0);
+          if (minutes > 0) {
+            applyQuickRange(minutes);
+          }
+        });
+      });
+
+      document.querySelectorAll(".closed-quick [data-closed-days]").forEach(button => {
+        button.addEventListener("click", () => {
+          const days = Number(button.getAttribute("data-closed-days") || 0);
+          if (!days) {
+            return;
+          }
+          applyClosedQuickRange(days);
+        });
+      });
+      ["events-search", "events-type", "events-instrument", "events-from", "events-to", "events-limit"].forEach(id => {
+        const input = document.getElementById(id);
+        if (!input) {
+          return;
+        }
+        input.addEventListener("keydown", event => {
+          if (event.key === "Enter") {
+            eventsOffset = 0;
+            fetchEvents();
+          }
+        });
+      });
+      ["events-from", "events-to"].forEach(id => {
+        const input = document.getElementById(id);
+        if (input) {
+          input.addEventListener("change", () => {
+            updateEventsRangeLabel();
+          });
+        }
+      });
+
+      const grid = document.querySelector(".grid");
+      let dragBlock = null;
+      let placeholder = null;
+      const layoutKey = "ui-block-layout-v1";
+
+      function createPlaceholder(fromBlock) {
+        const clone = document.createElement("div");
+        clone.className = "block placeholder";
+        clone.style.height = `${fromBlock.offsetHeight}px`;
+        clone.style.minHeight = `${fromBlock.offsetHeight}px`;
+        return clone;
+      }
+
+      function blockKey(block) {
+        return block.dataset.block || "";
+      }
+
+      function persistLayout() {
+        const blocks = Array.from(grid.querySelectorAll(".block"));
+        const layout = blocks.map(block => ({
+          key: blockKey(block),
+          height: block.style.height || `${Math.round(block.getBoundingClientRect().height)}px`,
+        }));
+        localStorage.setItem(layoutKey, JSON.stringify(layout));
+      }
+
+      function restoreLayout() {
+        const raw = localStorage.getItem(layoutKey);
+        if (!raw) {
+          return;
+        }
+        let layout = [];
+        try {
+          layout = JSON.parse(raw);
+        } catch {
+          return;
+        }
+        const map = new Map();
+        grid.querySelectorAll(".block").forEach(block => {
+          map.set(blockKey(block), block);
+        });
+        const ordered = [];
+        layout.forEach(item => {
+          const block = map.get(item.key);
+          if (!block) {
+            return;
+          }
+          if (item.height) {
+            block.style.height = item.height;
+          }
+          block.dataset.restoring = "true";
+          ordered.push(block);
+          map.delete(item.key);
+        });
+        map.forEach(block => ordered.push(block));
+        ordered.forEach(block => grid.appendChild(block));
+      }
+
+      document.querySelectorAll(".block-title").forEach(handle => {
+        handle.addEventListener("dragstart", event => {
+          dragBlock = handle.closest(".block");
+          if (!dragBlock.style.height) {
+            dragBlock.style.height = `${dragBlock.offsetHeight}px`;
+          }
+          dragBlock.classList.add("dragging");
+          placeholder = createPlaceholder(dragBlock);
+          grid.insertBefore(placeholder, dragBlock.nextSibling);
+          event.dataTransfer.effectAllowed = "move";
+          event.dataTransfer.setData("text/plain", "");
+        });
+        handle.addEventListener("dragend", () => {
+          if (placeholder && placeholder.parentNode) {
+            placeholder.parentNode.replaceChild(dragBlock, placeholder);
+          }
+          dragBlock.classList.remove("dragging");
+          dragBlock = null;
+          placeholder = null;
+          persistLayout();
+        });
+      });
+      grid.querySelectorAll(".block").forEach(block => {
+        block.addEventListener("dragover", event => {
+          if (!dragBlock || dragBlock === block || block.classList.contains("placeholder")) {
+            return;
+          }
+          event.preventDefault();
+          const rect = block.getBoundingClientRect();
+          const before = event.clientY < rect.top + rect.height / 2;
+          const target = before ? block : block.nextSibling;
+          if (placeholder && placeholder !== target) {
+            grid.insertBefore(placeholder, target);
+          }
+        });
+      });
+
+      let isRestoringLayout = true;
+      restoreLayout();
+
+      const resizeObserver = new ResizeObserver(entries => {
+        entries.forEach(entry => {
+          const block = entry.target;
+          if (block.dataset.restoring === "true") {
+            return;
+          }
+          block.style.height = `${Math.round(entry.contentRect.height)}px`;
+        });
+        if (!isRestoringLayout) {
+          persistLayout();
+        }
+      });
+      grid.querySelectorAll(".block").forEach(block => resizeObserver.observe(block));
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          grid.querySelectorAll(".block").forEach(block => {
+            delete block.dataset.restoring;
+          });
+          isRestoringLayout = false;
+          persistLayout();
+        });
+      });
+
+      window.addEventListener("beforeunload", persistLayout);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden") {
+          persistLayout();
+        }
+      });
+    </script>
+  </body>
+</html>
