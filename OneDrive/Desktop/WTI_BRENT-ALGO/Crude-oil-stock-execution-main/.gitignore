@@ -1,0 +1,15 @@
+node_modules
+dist
+.mastra
+.env.development
+.env
+*.log*
+certs
+certbot
+*.db
+*.db-*
+.DS_Store
+logs/*
+__pycache__/
+*.py[cod]
+*$py.class
