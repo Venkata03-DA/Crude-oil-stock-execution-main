@@ -1,0 +1,10 @@
+title = "Gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Example env file contains placeholders, not real secrets."
+paths = [
+  '''^\.env\.example$''',
+]

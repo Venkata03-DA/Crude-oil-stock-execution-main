@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WTI-Brent Dynamic Algorithmic Trading System - Architecture Document</title>
+    <style>
+        @media print {
+            body { margin: 0; }
+            .page-break { page-break-before: always; }
+        }
+        
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px;
+            background: #fff;
+        }
+        
+        h1 {
+            color: #1a365d;
+            border-bottom: 3px solid #2c5282;
+            padding-bottom: 15px;
+            font-size: 28px;
+            text-align: center;
+        }
+        
+        h2 {
+            color: #2c5282;
+            border-bottom: 2px solid #4299e1;
+            padding-bottom: 10px;
+            margin-top: 40px;
+            font-size: 20px;
+        }
+        
+        h3 {
+            color: #2d3748;
+            margin-top: 25px;
+            font-size: 16px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 13px;
+        }
+        
+        th, td {
+            border: 1px solid #cbd5e0;
+            padding: 10px 12px;
+            text-align: left;
+        }
+        
+        th {
+            background: #2c5282;
+            color: white;
+            font-weight: 600;
+        }
+        
+        tr:nth-child(even) {
+            background: #f7fafc;
+        }
+        
+        .diagram {
+            background: #1a202c;
+            color: #68d391;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            white-space: pre;
+            overflow-x: auto;
+            margin: 20px 0;
+            line-height: 1.4;
+        }
+        
+        .config-block {
+            background: #2d3748;
+            color: #a0aec0;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            white-space: pre;
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+        
+        .config-block .key {
+            color: #63b3ed;
+        }
+        
+        .config-block .value {
+            color: #68d391;
+        }
+        
+        .config-block .comment {
+            color: #718096;
+        }
+        
+        .highlight-box {
+            background: #ebf8ff;
+            border-left: 4px solid #4299e1;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .warning-box {
+            background: #fffaf0;
+            border-left: 4px solid #ed8936;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .success-box {
+            background: #f0fff4;
+            border-left: 4px solid #48bb78;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .cover-info {
+            text-align: center;
+            margin: 40px 0;
+            padding: 30px;
+            background: linear-gradient(135deg, #1a365d 0%, #2c5282 100%);
+            color: white;
+            border-radius: 12px;
+        }
+        
+        .cover-info h1 {
+            color: white;
+            border: none;
+            margin-bottom: 10px;
+        }
+        
+        .cover-info p {
+            margin: 5px 0;
+            opacity: 0.9;
+        }
+        
+        .toc {
+            background: #f7fafc;
+            padding: 25px;
+            border-radius: 8px;
+            margin: 30px 0;
+        }
+        
+        .toc h3 {
+            margin-top: 0;
+            color: #2c5282;
+        }
+        
+        .toc ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .toc li {
+            padding: 8px 0;
+            border-bottom: 1px dotted #cbd5e0;
+        }
+        
+        .toc li:last-child {
+            border-bottom: none;
+        }
+        
+        .check-list {
+            background: #f7fafc;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        
+        .check-list p {
+            margin: 8px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+        
+        .check-list p:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #48bb78;
+            font-weight: bold;
+        }
+        
+        footer {
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+            text-align: center;
+            color: #718096;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="cover-info">
+        <h1>WTI-Brent Dynamic Algorithmic Trading System</h1>
+        <p><strong>Architecture & Implementation Document</strong></p>
+        <p>Version 1.0 | December 2025</p>
+        <p>Comprehensive Technical Specification</p>
+    </div>
+
+    <div class="toc">
+        <h3>Table of Contents</h3>
+        <ul>
+            <li>1. Executive Summary</li>
+            <li>2. System Architecture Overview</li>
+            <li>3. State Machine Design</li>
+            <li>4. Data Flow Analysis</li>
+            <li>5. Configuration Schema</li>
+            <li>6. Technical Indicator Requirements</li>
+            <li>7. Risk Management Layer</li>
+            <li>8. Edge Cases & Error Handling</li>
+            <li>9. API Integration (OANDA)</li>
+            <li>10. Logging & Monitoring</li>
+            <li>11. Testing Strategy</li>
+            <li>12. Implementation Task Breakdown</li>
+        </ul>
+    </div>
+
+    <h2>1. Executive Summary</h2>
+    
+    <div class="highlight-box">
+        <strong>Strategy Type:</strong> Paired/Spread Trading on WTI and Brent Crude Oil CFDs<br>
+        <strong>Approach:</strong> Paired long WTI + short Brent with fixed minimum entry gaps (MIN_WTI_GAP/MIN_BRENT_GAP) and LIMIT entries only<br>
+        <strong>Exit Logic:</strong> Take-profit attached to every entry (PROFIT_PER_BARREL); trailing peak-reversal exits require MIN_PROFIT_TOTAL and cancel TP before MARKET close<br>
+        <strong>Risk Controls:</strong> 20% margin cap, correlation monitoring, spread circuit breaker
+    </div>
+
+    <h3>Core Trading Mechanics</h3>
+    <table>
+        <tr>
+            <th>Parameter</th>
+            <th>WTI</th>
+            <th>Brent</th>
+        </tr>
+        <tr>
+            <td>Direction</td>
+            <td>BUY only</td>
+            <td>SELL only</td>
+        </tr>
+        <tr>
+            <td>Entry Gap (min)</td>
+            <td>MIN_WTI_GAP (default 0.50)</td>
+            <td>MIN_BRENT_GAP (default 1.00)</td>
+        </tr>
+        <tr>
+            <td>Order Quantity</td>
+            <td colspan="2">DEFAULT_UNITS (default 8)</td>
+        </tr>
+        <tr>
+            <td>Exit Trigger</td>
+            <td colspan="2">Peak/trough pullback ≥ TRAILING_EXIT_GAP after MIN_PROFIT_TOTAL</td>
+        </tr>
+        <tr>
+            <td>Take Profit</td>
+            <td colspan="2">Entry price ± PROFIT_PER_BARREL (attached to every entry)</td>
+        </tr>
+        <tr>
+            <td>Minimum Profit per Exit</td>
+            <td colspan="2">MIN_PROFIT_TOTAL = $5.00 (order-level)</td>
+        </tr>
+        <tr>
+            <td>Margin Cap</td>
+            <td colspan="2">20% of equity</td>
+        </tr>
+    </table>
+
+    <div class="page-break"></div>
+
+    <h2>2. System Architecture Overview</h2>
+    
+    <p>The system is organized into six distinct layers, each with specific responsibilities:</p>
+
+    <div class="diagram">
+┌─────────────────────────────────────────────────────────────────┐
+│                     CONFIGURATION LAYER                         │
+│  (.env: instruments, directions, gaps, limits, thresholds)      │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                     DATA INGESTION LAYER                         │
+│  • Real-time price feed (WTI + Brent)                           │
+│  • Bid/Ask spread monitoring                                     │
+│  • Data freshness validation (≤2s)                              │
+│  • Liquidity checks                                              │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                   ANALYTICS ENGINE LAYER                         │
+│  • ATR Ratio (volatility gating)                                 │
+│  • Spread & Correlation Monitor                                  │
+│  • Peak/trough tracking for trailing exits                       │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                    STATE MACHINE (CORE)                          │
+│  FLAT → ENTRY_SIGNAL → LIMIT_PENDING → POSITION_OPEN            │
+│                  │                      │                        │
+│                  └─ PAUSED (spread/corr/vol/reval/cooldown)       │
+│                                         │                        │
+│                  TP fill OR peak-reversal + MIN_PROFIT_TOTAL     │
+│                                         │                        │
+│                              EXIT_SIGNAL → MARKET_CLOSE          │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                   RISK MANAGEMENT LAYER                          │
+│  • Margin utilization check (≤20%)                              │
+│  • Position size validation (8-10 contracts)                    │
+│  • Correlation monitoring (>0.8 required)                       │
+│  • Circuit breaker (spread >$12)                                │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                   ORDER EXECUTION LAYER                          │
+│  • OANDA REST API integration                                    │
+│  • Entry LIMIT orders (min gap) + TP                             │
+│  • Exit MARKET closes (reduce-only)                              │
+│  • Position management                                           │
+│  • P&L tracking                                                  │
+└─────────────────────────────────────────────────────────────────┘
+    </div>
+
+    <h3>Layer Responsibilities</h3>
+    <table>
+        <tr>
+            <th>Layer</th>
+            <th>Responsibility</th>
+            <th>Key Components</th>
+        </tr>
+        <tr>
+            <td>Configuration</td>
+            <td>Runtime parameters without code changes</td>
+            <td>Environment (.env) + DB overrides</td>
+        </tr>
+        <tr>
+            <td>Data Ingestion</td>
+            <td>Real-time market data with quality checks</td>
+            <td>Price feed, latency monitor</td>
+        </tr>
+        <tr>
+            <td>Analytics Engine</td>
+            <td>Technical indicator calculations</td>
+            <td>ATR ratio, correlation, peak tracking</td>
+        </tr>
+        <tr>
+            <td>State Machine</td>
+            <td>Trading logic orchestration</td>
+            <td>Workflow engine</td>
+        </tr>
+        <tr>
+            <td>Risk Management</td>
+            <td>Pre-trade validation and safeguards</td>
+            <td>Margin, position, correlation checks</td>
+        </tr>
+        <tr>
+            <td>Order Execution</td>
+            <td>Broker API communication</td>
+            <td>OANDA REST API client</td>
+        </tr>
+    </table>
+
+    <div class="page-break"></div>
+
+    <h2>3. State Machine Design</h2>
+    
+    <p>The trading system operates as a finite state machine with clearly defined states and transitions:</p>
+
+    <div class="diagram">
+                                    ┌─────────────┐
+                                    │    FLAT     │◄────────────────────┐
+                                    │ (No Positions)                    │
+                                    └──────┬──────┘                     │
+                                           │ Entry signal (gap ok)       │
+                                           ▼                            │
+                               ┌───────────────────┐                    │
+                               │  LIMIT_PENDING    │                    │
+                               │ (Entry LIMIT + TP)│                    │
+                               └─────────┬─────────┘                    │
+                                         │ Limit fills                   │
+                                         ▼                              │
+                               ┌───────────────────┐                    │
+                               │  POSITION_OPEN    │                    │
+                               │ (trade_id set)    │                    │
+                               └─────────┬─────────┘                    │
+                                         │                              │
+             TP fill OR peak-reversal + MIN_PROFIT_TOTAL                 │
+                                         │                              │
+                                         ▼                              │
+                               ┌───────────────────┐                    │
+                               │   EXIT_SIGNAL     │                    │
+                               │ (cancel TP)       │                    │
+                               └─────────┬─────────┘                    │
+                                         │                              │
+                                         ▼                              │
+                               ┌───────────────────┐                    │
+                               │   MARKET_CLOSE    │                    │
+                               └─────────┬─────────┘                    │
+                                         │                              │
+                                         └──────────────────────────────┘
+                              ┌───────────────────────────────────────┐
+                              │ PAUSED_GUARDS: spread/corr/vol/reval   │
+                              │ startup cooldown -> no new entries     │
+                              └───────────────────────────────────────┘
+    </div>
+
+    <h3>State Definitions</h3>
+    <table>
+        <tr>
+            <th>State</th>
+            <th>Entry Condition</th>
+            <th>Actions</th>
+            <th>Exit Condition</th>
+        </tr>
+        <tr>
+            <td><strong>FLAT</strong></td>
+            <td>No open positions</td>
+            <td>Monitor prices, check entry guards</td>
+            <td>Entry signal emitted</td>
+        </tr>
+        <tr>
+            <td><strong>LIMIT_PENDING</strong></td>
+            <td>Entry signal emitted</td>
+            <td>Submit LIMIT entry and attach TP</td>
+            <td>Order fills or is canceled/replaced</td>
+        </tr>
+        <tr>
+            <td><strong>POSITION_OPEN</strong></td>
+            <td>Entry LIMIT filled</td>
+            <td>Track PnL, sync TP, watch peak/trough pullback + MIN_PROFIT_TOTAL</td>
+            <td>TP fills or exit signal</td>
+        </tr>
+        <tr>
+            <td><strong>EXIT_SIGNAL</strong></td>
+            <td>Peak/trough pullback + MIN_PROFIT_TOTAL met</td>
+            <td>Cancel TP, submit MARKET close</td>
+            <td>Position closed</td>
+        </tr>
+        <tr>
+            <td><strong>PAUSED_GUARDS</strong></td>
+            <td>Spread/correlation/vol shock/revaluation/cooldown</td>
+            <td>Block new entries, keep monitoring</td>
+            <td>Guards clear</td>
+        </tr>
+    </table>
+
+    <div class="page-break"></div>
+
+    <h2>4. Data Flow Analysis</h2>
+
+    <div class="diagram">
+OANDA API ──► Price Feed ──► Freshness Check (≤2s) ──► Analytics Engine
+                                                              │
+                                    ┌─────────────────────────┼─────────────────────────┐
+                                    ▼                         ▼                         ▼
+                           ATR ratio (vol)           Correlation            Peak/trough tracking
+                                    │                         │                         │
+                                    └─────────────────────────┼─────────────────────────┘
+                                                              ▼
+                                                      Decision Engine
+                                                              │
+                                              ┌───────────────┼───────────────┐
+                                              ▼               ▼               ▼
+                                        Entry Signals    Exit Signals     Risk Check
+                                              │               │               │
+                                              └───────────────┼───────────────┘
+                                                              ▼
+                                  Order Router (LIMIT entries + TP,
+                                     MARKET exits, cancel TP on signal)
+                                                              │
+                                                              ▼
+                                                   Position Management
+                                                              │
+                                                              ▼
+                                                     Logging & Alerts
+    </div>
+
+    <h3>Data Sources</h3>
+    <table>
+        <tr>
+            <th>Data Type</th>
+            <th>Source</th>
+            <th>Frequency</th>
+            <th>Purpose</th>
+        </tr>
+        <tr>
+            <td>Live Prices</td>
+            <td>OANDA Streaming API</td>
+            <td>Real-time (tick)</td>
+            <td>Entry/exit decisions</td>
+        </tr>
+        <tr>
+            <td>Candle Data</td>
+            <td>OANDA Candles API</td>
+            <td>Every 1 minute</td>
+            <td>Indicator calculations</td>
+        </tr>
+        <tr>
+            <td>Account Summary</td>
+            <td>OANDA Account API</td>
+            <td>Every 5 seconds</td>
+            <td>Margin monitoring</td>
+        </tr>
+        <tr>
+            <td>Open Positions</td>
+            <td>OANDA Positions API</td>
+            <td>Every 5 seconds</td>
+            <td>P&L tracking</td>
+        </tr>
+    </table>
+
+    <div class="page-break"></div>
+
+    <h2>5. Configuration Schema</h2>
+    
+    <p>All trading parameters are externalized to a YAML configuration file for runtime flexibility:</p>
+
+    <div class="config-block"><span class="comment"># WTI-Brent Trading Configuration</span>
+
+<span class="key">instruments:</span>
+  <span class="key">wti:</span>
+    <span class="key">enabled:</span> <span class="value">true</span>
+    <span class="key">direction:</span> <span class="value">"BUY"</span>
+    <span class="key">entry_bounds:</span> <span class="value">[0.25, 1.25]</span>  <span class="comment"># USD spacing min/max</span>
+    <span class="key">symbol:</span> <span class="value">"WTICO_USD"</span>      <span class="comment"># OANDA symbol</span>
+  <span class="key">brent:</span>
+    <span class="key">enabled:</span> <span class="value">true</span>
+    <span class="key">direction:</span> <span class="value">"SELL"</span>
+    <span class="key">entry_bounds:</span> <span class="value">[0.30, 1.50]</span>
+    <span class="key">symbol:</span> <span class="value">"BCO_USD"</span>
+
+<span class="key">orders:</span>
+  <span class="key">quantity_min:</span> <span class="value">8</span>
+  <span class="key">quantity_max:</span> <span class="value">10</span>
+  <span class="key">default_quantity:</span> <span class="value">8</span>
+
+<span class="key">risk:</span>
+  <span class="key">margin_cap_percent:</span> <span class="value">20</span>
+  <span class="key">min_profit_per_exit:</span> <span class="value">5.00</span>      <span class="comment"># USD</span>
+  <span class="key">trailing_exit_gap:</span> <span class="value">0.30</span>    <span class="comment"># USD pullback from peak/trough</span>
+  <span class="key">correlation_threshold:</span> <span class="value">0.8</span>
+  <span class="key">spread_pause_threshold:</span> <span class="value">12.00</span>   <span class="comment"># USD - pause if exceeded</span>
+  <span class="key">spread_resume_range:</span> <span class="value">[5.00, 8.00]</span> <span class="comment"># USD - resume trading</span>
+
+<span class="key">indicators:</span>
+  <span class="key">atr_periods:</span> <span class="value">[5, 15]</span>          <span class="comment"># minutes</span>
+
+<span class="key">session:</span>
+  <span class="key">start_utc:</span> <span class="value">"09:00"</span>
+  <span class="key">end_utc:</span> <span class="value">"17:00"</span>
+  <span class="key">timezone:</span> <span class="value">"UTC"</span>
+
+<span class="key">data_quality:</span>
+  <span class="key">max_latency_seconds:</span> <span class="value">2</span>
+  <span class="key">min_liquidity_spread_percent:</span> <span class="value">0.05</span></div>
+
+    <div class="page-break"></div>
+
+    <h2>6. Technical Indicator Requirements</h2>
+
+    <table>
+        <tr>
+            <th>Indicator</th>
+            <th>Calculation Method</th>
+            <th>Parameters</th>
+            <th>Purpose</th>
+        </tr>
+        <tr>
+            <td><strong>ATR (5m)</strong></td>
+            <td>14-period Average True Range on 5-minute candles</td>
+            <td>Period: 14</td>
+            <td>Short-term volatility for entry spacing</td>
+        </tr>
+        <tr>
+            <td><strong>ATR (15m)</strong></td>
+            <td>14-period Average True Range on 15-minute candles</td>
+            <td>Period: 14</td>
+            <td>Medium-term volatility confirmation</td>
+        </tr>
+        <tr>
+            <td><strong>Spread</strong></td>
+            <td>Brent price - WTI price</td>
+            <td>-</td>
+            <td>Correlation health monitor</td>
+        </tr>
+        <tr>
+            <td><strong>Correlation</strong></td>
+            <td>Rolling Pearson correlation of WTI and Brent returns</td>
+            <td>Period: 20</td>
+            <td>Pair trade validity check (must be >0.8)</td>
+        </tr>
+    </table>
+
+    <h3>Indicator Formulas</h3>
+    
+    <div class="highlight-box">
+        <strong>ATR (Average True Range):</strong><br>
+        TR = max(High - Low, |High - Previous Close|, |Low - Previous Close|)<br>
+        ATR = average(TR, 14)
+    </div>
+
+    <div class="page-break"></div>
+
+    <h2>7. Risk Management Layer</h2>
+
+    <h3>Pre-Order Validation Checklist</h3>
+    
+    <div class="check-list">
+        <p>Is margin utilization < 20%?</p>
+        <p>Is order quantity between 8-10 contracts?</p>
+        <p>Is instrument enabled in configuration?</p>
+        <p>Is session time valid (09:00-17:00 UTC)?</p>
+        <p>Is data fresh (< 2 seconds old)?</p>
+        <p>Is bid-ask spread ≤ 0.05%?</p>
+        <p>Is WTI-Brent spread < $12?</p>
+        <p>Is correlation > 0.8?</p>
+    </div>
+
+    <div class="diagram">
+┌─────────────────────────────────────────────────────────────────┐
+│                    PRE-ORDER CHECKS                              │
+├─────────────────────────────────────────────────────────────────┤
+│ ✓ Margin utilization < 20%                                      │
+│ ✓ Order quantity 8-10                                           │
+│ ✓ Instrument enabled                                            │
+│ ✓ Session time valid                                            │
+│ ✓ Data fresh (< 2s)                                             │
+│ ✓ Bid-ask spread ≤ 0.05%                                        │
+│ ✓ WTI-Brent spread < $12                                        │
+│ ✓ Correlation > 0.8                                             │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+                    ALL CHECKS PASS?
+                      /           \
+                   YES             NO
+                    │               │
+                    ▼               ▼
+            Execute Order     Block Order
+                    │          + Log Reason
+                    ▼               │
+            Log Execution           │
+                    │               │
+                    └───────┬───────┘
+                            ▼
+                    Continue Monitoring
+    </div>
+
+    <h3>Circuit Breakers</h3>
+    <table>
+        <tr>
+            <th>Trigger</th>
+            <th>Action</th>
+            <th>Resume Condition</th>
+        </tr>
+        <tr>
+            <td>Margin ≥ 20%</td>
+            <td>Block all new entries</td>
+            <td>Margin drops below 15%</td>
+        </tr>
+        <tr>
+            <td>Spread > $12</td>
+            <td>Pause all trading</td>
+            <td>Spread returns to $5-$8</td>
+        </tr>
+        <tr>
+            <td>Correlation < 0.8</td>
+            <td>Disable affected instrument</td>
+            <td>Correlation recovers above 0.85</td>
+        </tr>
+        <tr>
+            <td>Data latency > 2s</td>
+            <td>Skip current cycle</td>
+            <td>Fresh data received</td>
+        </tr>
+        <tr>
+            <td>API connection lost</td>
+            <td>Retry with backoff</td>
+            <td>Connection restored</td>
+        </tr>
+    </table>
+
+    <div class="page-break"></div>
+
+    <h2>8. Edge Cases & Error Handling</h2>
+
+    <table>
+        <tr>
+            <th>Edge Case</th>
+            <th>Risk</th>
+            <th>Handling Strategy</th>
+        </tr>
+        <tr>
+            <td>Data stale (>2s old)</td>
+            <td>Bad decisions on old prices</td>
+            <td>Reject data, log warning, wait for fresh tick</td>
+        </tr>
+        <tr>
+            <td>Spread spikes to >$12 suddenly</td>
+            <td>Correlation breakdown</td>
+            <td>Immediate pause, no new entries, monitor for recovery</td>
+        </tr>
+        <tr>
+            <td>Margin hits 20%</td>
+            <td>No room for new trades</td>
+            <td>Block all new entries, allow exits only</td>
+        </tr>
+        <tr>
+            <td>Pullback detected but profit <$5</td>
+            <td>Exit too early</td>
+            <td>Wait until profit ≥$5 before executing exit</td>
+        </tr>
+        <tr>
+            <td>Both legs profitable at once</td>
+            <td>Conflicting exit signals</td>
+            <td>Priority: exit leg with stronger reversal signal first</td>
+        </tr>
+        <tr>
+            <td>API connection lost</td>
+            <td>Missing executions</td>
+            <td>Retry with exponential backoff, alert after 3 failures</td>
+        </tr>
+        <tr>
+            <td>Gap open beyond entry bounds</td>
+            <td>Missed levels</td>
+            <td>Recalculate entry levels based on new market price</td>
+        </tr>
+        <tr>
+            <td>Correlation drops below 0.8</td>
+            <td>Pair trade thesis invalid</td>
+            <td>Disable affected instrument, alert user</td>
+        </tr>
+        <tr>
+            <td>Order rejected by broker</td>
+            <td>Position mismatch</td>
+            <td>Log rejection reason, retry once, alert if fails</td>
+        </tr>
+        <tr>
+            <td>Partial fill</td>
+            <td>Incomplete position</td>
+            <td>Track fill status, adjust position size accordingly</td>
+        </tr>
+    </table>
+
+    <div class="warning-box">
+        <strong>Critical Risk Warning:</strong> No trading strategy can guarantee zero losses. Market conditions can change rapidly, and spread trading carries basis risk. Always use proper risk management and test thoroughly with a demo account before live trading.
+    </div>
+
+    <div class="page-break"></div>
+
+    <h2>9. API Integration (OANDA)</h2>
+
+    <h3>Required Endpoints</h3>
+    <table>
+        <tr>
+            <th>Endpoint</th>
+            <th>Method</th>
+            <th>Purpose</th>
+            <th>Frequency</th>
+        </tr>
+        <tr>
+            <td>/v3/accounts/{id}/pricing</td>
+            <td>GET (Stream)</td>
+            <td>Real-time WTI/Brent prices</td>
+            <td>Streaming</td>
+        </tr>
+        <tr>
+            <td>/v3/accounts/{id}/summary</td>
+            <td>GET</td>
+            <td>Margin, balance, P&L</td>
+            <td>Every 5 seconds</td>
+        </tr>
+        <tr>
+            <td>/v3/accounts/{id}/orders</td>
+            <td>POST</td>
+            <td>Place market/limit orders</td>
+            <td>On signal</td>
+        </tr>
+        <tr>
+            <td>/v3/accounts/{id}/positions</td>
+            <td>GET</td>
+            <td>Current open positions</td>
+            <td>Every 5 seconds</td>
+        </tr>
+        <tr>
+            <td>/v3/accounts/{id}/positions/{instrument}/close</td>
+            <td>PUT</td>
+            <td>Close position</td>
+            <td>On exit signal</td>
+        </tr>
+        <tr>
+            <td>/v3/instruments/{instrument}/candles</td>
+            <td>GET</td>
+            <td>Historical data for indicators</td>
+            <td>Every 1 minute</td>
+        </tr>
+    </table>
+
+    <h3>Authentication</h3>
+    <div class="config-block"><span class="comment"># OANDA API Configuration</span>
+<span class="key">Authorization:</span> <span class="value">Bearer YOUR_API_TOKEN</span>
+<span class="key">Content-Type:</span> <span class="value">application/json</span>
+
+<span class="comment"># Endpoints</span>
+<span class="key">Practice:</span> <span class="value">https://api-fxpractice.oanda.com</span>
+<span class="key">Live:</span> <span class="value">https://api-fxtrade.oanda.com</span></div>
+
+    <h3>Rate Limits</h3>
+    <table>
+        <tr>
+            <th>Request Type</th>
+            <th>Limit</th>
+            <th>Handling</th>
+        </tr>
+        <tr>
+            <td>REST API</td>
+            <td>120 requests/second</td>
+            <td>Queue requests, implement backoff</td>
+        </tr>
+        <tr>
+            <td>Streaming</td>
+            <td>20 connections</td>
+            <td>Reuse connections, reconnect on disconnect</td>
+        </tr>
+    </table>
+
+    <div class="page-break"></div>
+
+    <h2>10. Logging & Monitoring</h2>
+
+    <h3>Required Log Fields</h3>
+    <table>
+        <tr>
+            <th>Field</th>
+            <th>Description</th>
+            <th>Example</th>
+        </tr>
+        <tr>
+            <td>timestamp</td>
+            <td>UTC timestamp of event</td>
+            <td>2024-12-13T14:32:15.123Z</td>
+        </tr>
+        <tr>
+            <td>event_type</td>
+            <td>Type of event</td>
+            <td>ENTRY_SIGNAL, EXIT_EXECUTED, RISK_BLOCK</td>
+        </tr>
+        <tr>
+            <td>state</td>
+            <td>Current state machine state</td>
+            <td>PAIRED_ACTIVE</td>
+        </tr>
+        <tr>
+            <td>instrument</td>
+            <td>Affected instrument</td>
+            <td>WTI, BRENT</td>
+        </tr>
+        <tr>
+            <td>price</td>
+            <td>Current market price</td>
+            <td>65.42</td>
+        </tr>
+        <tr>
+            <td>indicators</td>
+            <td>Current indicator values</td>
+            <td>{atr_ratio: 1.15, correlation: 0.92, pullback: 0.35}</td>
+        </tr>
+        <tr>
+            <td>margin_used</td>
+            <td>Current margin utilization</td>
+            <td>12.5%</td>
+        </tr>
+        <tr>
+            <td>spread</td>
+            <td>WTI-Brent spread</td>
+            <td>$7.25</td>
+        </tr>
+        <tr>
+            <td>action</td>
+            <td>Action taken</td>
+            <td>BUY 8 WTI @ 65.42</td>
+        </tr>
+        <tr>
+            <td>reason</td>
+            <td>Reason for action/inaction</td>
+            <td>Pullback met, profit $6.20 confirmed</td>
+        </tr>
+    </table>
+
+    <h3>Alert Conditions</h3>
+    <div class="warning-box">
+        <strong>Critical Alerts (Immediate):</strong>
+        <ul style="margin: 10px 0;">
+            <li>API connection lost for > 30 seconds</li>
+            <li>Margin utilization > 18% (approaching limit)</li>
+            <li>Order execution failed after retries</li>
+            <li>Spread > $10 (approaching pause threshold)</li>
+        </ul>
+    </div>
+
+    <div class="page-break"></div>
+
+    <h2>11. Testing Strategy</h2>
+
+    <table>
+        <tr>
+            <th>Phase</th>
+            <th>Description</th>
+            <th>Success Criteria</th>
+        </tr>
+        <tr>
+            <td><strong>1. Unit Tests</strong></td>
+            <td>Each tool tested in isolation with mock data</td>
+            <td>All indicator calculations match expected values</td>
+        </tr>
+        <tr>
+            <td><strong>2. Integration Tests</strong></td>
+            <td>Full workflow with OANDA sandbox API</td>
+            <td>Orders placed and closed successfully</td>
+        </tr>
+        <tr>
+            <td><strong>3. Backtesting</strong></td>
+            <td>Historical data replay to validate signals</td>
+            <td>Strategy performs as expected on past data</td>
+        </tr>
+        <tr>
+            <td><strong>4. Paper Trading</strong></td>
+            <td>Live data, simulated orders (OANDA practice account)</td>
+            <td>2+ weeks of stable operation, positive P&L</td>
+        </tr>
+        <tr>
+            <td><strong>5. Live (Small)</strong></td>
+            <td>Minimum position sizes with real money</td>
+            <td>Execution matches paper trading results</td>
+        </tr>
+    </table>
+
+    <h3>Test Scenarios</h3>
+    <div class="success-box">
+        <strong>Must Pass Before Going Live:</strong>
+        <ul style="margin: 10px 0;">
+            <li>Entry signal with margin available → Order placed</li>
+            <li>Entry signal with margin at 20% → Order blocked</li>
+            <li>Pullback ≥ trail gap with profit ≥$5 → Exit executed</li>
+            <li>Pullback ≥ trail gap with profit <$5 → Exit delayed</li>
+            <li>Spread exceeds $12 → Trading paused</li>
+            <li>Spread returns to $7 → Trading resumed</li>
+            <li>API disconnection → Graceful reconnection</li>
+            <li>Data latency > 2s → Cycle skipped</li>
+        </ul>
+    </div>
+
+    <div class="page-break"></div>
+
+    <h2>12. Implementation Task Breakdown</h2>
+
+    <table>
+        <tr>
+            <th>#</th>
+            <th>Component</th>
+            <th>Description</th>
+            <th>Dependencies</th>
+        </tr>
+        <tr>
+            <td>1</td>
+            <td>Configuration System</td>
+            <td>Create YAML config file with all parameters</td>
+            <td>None</td>
+        </tr>
+        <tr>
+            <td>2</td>
+            <td>Price Data Tool</td>
+            <td>OANDA API integration for real-time prices</td>
+            <td>Config</td>
+        </tr>
+        <tr>
+            <td>3</td>
+            <td>Technical Indicators Tool</td>
+            <td>ATR ratio and correlation calculations</td>
+            <td>Price Data</td>
+        </tr>
+        <tr>
+            <td>4</td>
+            <td>Spread Monitor Tool</td>
+            <td>WTI-Brent spread and correlation tracking</td>
+            <td>Price Data</td>
+        </tr>
+        <tr>
+            <td>5</td>
+            <td>Entry Logic Tool</td>
+            <td>Dynamic spacing calculation based on volatility</td>
+            <td>Indicators, Config</td>
+        </tr>
+        <tr>
+            <td>6</td>
+            <td>Exit Logic Tool</td>
+            <td>Peak-reversal detection with $5 profit check</td>
+            <td>Indicators, Positions</td>
+        </tr>
+        <tr>
+            <td>7</td>
+            <td>Risk Management Tool</td>
+            <td>Margin, position, and circuit breaker checks</td>
+            <td>Account Data</td>
+        </tr>
+        <tr>
+            <td>8</td>
+            <td>Order Execution Tool</td>
+            <td>OANDA order placement and position management</td>
+            <td>Risk Management</td>
+        </tr>
+        <tr>
+            <td>9</td>
+            <td>Trading Agent</td>
+            <td>AI agent to orchestrate all tools</td>
+            <td>All Tools</td>
+        </tr>
+        <tr>
+            <td>10</td>
+            <td>Main Workflow</td>
+            <td>State machine implementation with scheduled trigger</td>
+            <td>Agent</td>
+        </tr>
+        <tr>
+            <td>11</td>
+            <td>Testing</td>
+            <td>Sandbox testing with OANDA practice account</td>
+            <td>All Components</td>
+        </tr>
+    </table>
+
+    <div class="success-box">
+        <strong>Estimated Implementation Time:</strong> 2-3 weeks for full implementation and testing
+    </div>
+
+    <footer>
+        <p><strong>WTI-Brent Dynamic Algorithmic Trading System</strong></p>
+        <p>Architecture Document v1.0 | December 2024</p>
+        <p>This document is for planning and reference purposes only. Trading involves significant risk of loss.</p>
+    </footer>
+
+</body>
+</html>
