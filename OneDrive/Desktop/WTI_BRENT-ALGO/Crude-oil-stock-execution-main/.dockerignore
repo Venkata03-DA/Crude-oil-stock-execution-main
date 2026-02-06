@@ -1,0 +1,50 @@
+# Dependencies (will be installed in container)
+node_modules/
+
+# Build outputs (will be generated in container)
+.mastra/
+dist/
+
+# Environment files (mounted or passed as env vars)
+.env
+.env.local
+.env.*.local
+
+# Replit specific
+.replit
+replit.nix
+replit.md
+.config/
+
+# Git
+.git/
+.gitignore
+
+# IDE and editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Test files (not needed in container)
+tests/
+
+# Temporary files
+tmp/
+.tmp/
+*.tmp
+
+# Large attached assets
+attached_assets/
+
+# Documentation (keep DOCKER_SETUP.md for reference)
+docs/
+v2.txt

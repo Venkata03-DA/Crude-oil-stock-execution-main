@@ -1,0 +1,104 @@
+version: "3.9"
+
+services:
+  reverse-proxy:
+    build:
+      context: .
+      dockerfile: services/reverse-proxy/Dockerfile
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+    profiles:
+      - proxy
+    depends_on:
+      - web
+    environment:
+      PUBLIC_DOMAIN: ${PUBLIC_DOMAIN}
+      TZ: ${TZ:-America/New_York}
+    volumes:
+      - ./services/reverse-proxy/conf/nginx.conf:/etc/nginx/templates/default.conf.template:ro
+      - ./certs:/etc/nginx/certs:ro
+      - ./certbot:/var/www/certbot:ro
+    ports:
+      - "80:80"
+      - "443:443"
+  db:
+    build:
+      context: .
+      dockerfile: services/db/Dockerfile
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      TZ: ${TZ:-America/New_York}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    ports:
+      - "${DB_PORT}:5432"
+
+  api:
+    build:
+      context: .
+      dockerfile: services/api/Dockerfile
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+    env_file: .env
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      LOG_FILE: /var/log/trading/api.log
+      TZ: ${TZ:-America/New_York}
+    depends_on:
+      - db
+    ports:
+      - "${API_PORT}:8000"
+    volumes:
+      - ./logs:/var/log/trading
+
+  worker:
+    build:
+      context: .
+      dockerfile: services/worker/Dockerfile
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+    env_file: .env
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      LOG_FILE: /var/log/trading/worker.log
+      TZ: ${TZ:-America/New_York}
+    depends_on:
+      - db
+      - api
+    volumes:
+      - ./logs:/var/log/trading
+
+  web:
+    build:
+      context: .
+      dockerfile: services/web/Dockerfile
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+    depends_on:
+      - api
+    environment:
+      TZ: ${TZ:-America/New_York}
+    ports:
+      - "${WEB_PORT}:80"
+
+volumes:
+  db_data:
